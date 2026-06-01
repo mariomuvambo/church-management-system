@@ -18,8 +18,10 @@ from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
+from rest_framework_simplejwt.tokens import RefreshToken
 
 
+from .serializers import LogoutSerializer
 
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
@@ -138,6 +140,7 @@ class ForgotPasswordView(APIView):
     #redefinir senha
 class ResetPasswordView(APIView):
 
+
     def post(self, request):
 
         uid = request.data.get("uid")
@@ -157,3 +160,31 @@ class ResetPasswordView(APIView):
         user.save()
 
         return Response({"message": "Senha alterada com sucesso"})
+
+class LogoutView(APIView):
+
+    def post(self, request):
+
+        serializer = LogoutSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            token = RefreshToken(
+                serializer.validated_data["refresh"]
+            )
+
+            token.blacklist()
+
+            return Response(
+                {
+                    "message": "Logout realizado com sucesso."
+                }
+            )
+
+        except Exception:
+            return Response(
+                {
+                    "detail": "Token inválido."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )

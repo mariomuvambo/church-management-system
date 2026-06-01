@@ -81,3 +81,6 @@ class ForgotPasswordSerializer(serializers.Serializer):
 class ResetPasswordSerializer(serializers.Serializer):
     token = serializers.CharField()
     new_password = serializers.CharField(min_length=8)
+
+class LogoutSerializer(serializers.Serializer):
+    refresh = serializers.CharField()
