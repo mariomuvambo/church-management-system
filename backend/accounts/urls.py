@@ -8,6 +8,9 @@ from .views import (
     UserListView,
     UserDetailView,
     DisableUserView,
+    ForgotPasswordView,
+    ResetPasswordView,
+
 
 )
 
@@ -51,4 +54,6 @@ urlpatterns = [
         DisableUserView.as_view(),
         name="disable-user"
     ),
+    path("forgot-password/", ForgotPasswordView.as_view()),
+    path("reset-password/", ResetPasswordView.as_view()),
 ]
