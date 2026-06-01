@@ -37,4 +37,8 @@ urlpatterns = [
         TokenRefreshView.as_view(),
         name="token_refresh",
     ),
+    path(
+        "api/members/",
+        include("members.urls")
+    ),
 ]
