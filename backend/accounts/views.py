@@ -7,10 +7,13 @@ from .serializers import (
     UserSerializer,
     ChangePasswordSerializer,
     UpdateProfileSerializer,
+    UserManagementSerializer,
+
 )
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from .permissions import IsAdmin
 
 
 
@@ -71,3 +74,32 @@ class UpdateProfileView(generics.UpdateAPIView):
 
     def get_object(self):
         return self.request.user
+
+class UserListView(generics.ListAPIView):
+
+    queryset = User.objects.all().order_by("-id")
+    serializer_class = UserManagementSerializer
+    permission_classes = [IsAdmin]
+
+class UserDetailView(generics.RetrieveUpdateAPIView):
+
+    queryset = User.objects.all()
+    serializer_class = UserManagementSerializer
+    permission_classes = [IsAdmin]
+
+class DisableUserView(APIView):
+
+    permission_classes = [IsAdmin]
+
+    def post(self, request, pk):
+
+        user = User.objects.get(pk=pk)
+
+        user.is_active = False
+        user.save()
+
+        return Response(
+            {
+                "message": "Utilizador desativado."
+            }
+        )

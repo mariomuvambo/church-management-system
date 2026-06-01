@@ -60,3 +60,17 @@ class UpdateProfileSerializer(serializers.ModelSerializer):
             "last_name",
             "telefone"
         ]
+
+class UserManagementSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+        fields = [
+            "id",
+            "first_name",
+            "last_name",
+            "email",
+            "telefone",
+            "role",
+            "is_active",
+        ]

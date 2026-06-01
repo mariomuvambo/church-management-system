@@ -5,6 +5,10 @@ from .views import (
     MeView,
     ChangePasswordView,
     UpdateProfileView,
+    UserListView,
+    UserDetailView,
+    DisableUserView,
+
 )
 
 
@@ -29,5 +33,22 @@ urlpatterns = [
         "update-profile/",
         UpdateProfileView.as_view(),
         name="update-profile"
+    ),
+    path(
+        "users/",
+        UserListView.as_view(),
+        name="users-list"
+    ),
+
+    path(
+        "users/<int:pk>/",
+        UserDetailView.as_view(),
+        name="user-detail"
+    ),
+
+    path(
+        "users/<int:pk>/disable/",
+        DisableUserView.as_view(),
+        name="disable-user"
     ),
 ]
