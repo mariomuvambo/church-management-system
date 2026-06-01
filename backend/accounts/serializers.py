@@ -2,6 +2,7 @@ from rest_framework import serializers
 from .models import User
 
 
+
 class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
@@ -42,3 +43,20 @@ class RegisterSerializer(serializers.ModelSerializer):
         user.save()
 
         return user
+
+class ChangePasswordSerializer(serializers.Serializer):
+    old_password = serializers.CharField(required=True)
+    new_password = serializers.CharField(
+        required=True,
+        min_length=8
+    )
+
+class UpdateProfileSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+        fields = [
+            "first_name",
+            "last_name",
+            "telefone"
+        ]
