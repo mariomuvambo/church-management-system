@@ -44,6 +44,8 @@ INSTALLED_APPS = [
     'members',
     'sacraments',
     'contributions',
+    'events',
+    
     
 
     
