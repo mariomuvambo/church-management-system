@@ -57,4 +57,8 @@ urlpatterns = [
         "api/groups/",
         include("groups.urls")
     ),
+    path(
+        "api/dashboard/",
+        include("dashboard.urls")
+    ),
 ]
