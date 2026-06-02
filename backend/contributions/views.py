@@ -1,4 +1,5 @@
-from django.db.models import Sum
+from django.db.models import Sum, F
+
 from django.utils import timezone
 
 from rest_framework import generics
@@ -15,6 +16,7 @@ from .serializers import (
     ContributionSerializer,
     ContributionCategorySerializer
 )
+
 
 #category views
 class ContributionCategoryListCreateView(
@@ -129,13 +131,62 @@ class ContributionDashboardView(
             .count()
         )
 
+        by_category = (
+            Contribution.objects
+            .values(category_name=F("category__name"))
+            .annotate(total=Sum("amount"))
+        )
+
         return Response({
-            "total_contributions":
-                total,
-
-            "this_month":
-                month_total,
-
-            "contributors":
-                contributors
+            "total_contributions": total,
+            "this_month": month_total,
+            "contributors": contributors,
+            "by_category": by_category
         })
+    
+
+    def get_queryset(self):
+
+        queryset = (
+            Contribution.objects
+            .all()
+            .order_by("-id")
+        )
+
+        member = self.request.query_params.get(
+            "member"
+        )
+
+        month = self.request.query_params.get(
+            "month"
+        )
+
+        year = self.request.query_params.get(
+            "year"
+        )
+
+        category = self.request.query_params.get(
+            "category"
+        )
+
+        if member:
+            queryset = queryset.filter(
+                member_id=member
+            )
+
+        if month:
+            queryset = queryset.filter(
+                contribution_date__month=month
+            )
+
+        if year:
+            queryset = queryset.filter(
+                contribution_date__year=year
+            )
+
+        if category:
+            queryset = queryset.filter(
+                category_id=category
+            )
+
+        return queryset
