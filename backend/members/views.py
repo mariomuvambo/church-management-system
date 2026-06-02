@@ -10,6 +10,9 @@ from .serializers import MemberSerializer
 from rest_framework.views import APIView
 from rest_framework.response import Response
 
+from sacraments.models import Sacrament
+from sacraments.serializers import SacramentSerializer
+
 
 
 class MemberListCreateView(generics.ListCreateAPIView):
@@ -50,3 +53,20 @@ class MemberDashboardView(APIView):
             ).count(),
             "families": Family.objects.count()
         })
+
+class MemberSacramentHistoryView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, member_id):
+
+        sacraments = Sacrament.objects.filter(
+            member_id=member_id
+        ).order_by("date")
+
+        serializer = SacramentSerializer(
+            sacraments,
+            many=True
+        )
+
+        return Response(serializer.data)

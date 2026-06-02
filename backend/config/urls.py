@@ -41,4 +41,8 @@ urlpatterns = [
         "api/members/",
         include("members.urls")
     ),
+    path(
+        "api/sacraments/",
+        include("sacraments.urls")
+    ),
 ]
