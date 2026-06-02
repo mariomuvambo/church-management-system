@@ -53,4 +53,8 @@ urlpatterns = [
         "api/events/",
         include("events.urls")
     ),
+    path(
+        "api/groups/",
+        include("groups.urls")
+    ),
 ]

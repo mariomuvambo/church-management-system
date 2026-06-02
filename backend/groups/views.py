@@ -1,3 +1,109 @@
-from django.shortcuts import render
+from rest_framework import generics
+from rest_framework.permissions import (
+    IsAuthenticated
+)
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
-# Create your views here.
+from .models import (
+    Group,
+    GroupMember
+)
+
+from .serializers import (
+    GroupSerializer,
+    GroupMemberSerializer
+)
+
+#Grupos
+class GroupListCreateView(
+    generics.ListCreateAPIView
+):
+
+    queryset = (
+        Group.objects.all()
+        .order_by("name")
+    )
+
+    serializer_class = GroupSerializer
+
+    permission_classes = [
+        IsAuthenticated
+    ]
+
+#detail de grupo
+class GroupDetailView(
+    generics.RetrieveUpdateDestroyAPIView
+):
+
+    queryset = Group.objects.all()
+
+    serializer_class = GroupSerializer
+
+    permission_classes = [
+        IsAuthenticated
+    ]
+
+#membros de grupo
+class GroupMemberListCreateView(
+    generics.ListCreateAPIView
+):
+
+    queryset = (
+        GroupMember.objects.all()
+        .order_by("-id")
+    )
+
+    serializer_class = (
+        GroupMemberSerializer
+    )
+
+    permission_classes = [
+        IsAuthenticated
+    ]
+
+#actualizar participação do membro no grupo
+class GroupMemberDetailView(
+    generics.RetrieveUpdateDestroyAPIView
+):
+
+    queryset = (
+        GroupMember.objects.all()
+    )
+
+    serializer_class = (
+        GroupMemberSerializer
+    )
+
+    permission_classes = [
+        IsAuthenticated
+    ]
+
+#detalhes do grupo com membros
+class GroupDashboardView(
+    APIView
+):
+
+    permission_classes = [
+        IsAuthenticated
+    ]
+
+    def get(self, request):
+
+        groups = Group.objects.count()
+
+        memberships = (
+            GroupMember.objects.count()
+        )
+
+        leaders = (
+            GroupMember.objects.filter(
+                leadership=True
+            ).count()
+        )
+
+        return Response({
+            "groups": groups,
+            "memberships": memberships,
+            "leaders": leaders
+        })
