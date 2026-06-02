@@ -47,9 +47,11 @@ class Member(models.Model):
         DIVORCED = "DIVORCED", "Divorciado"
         WIDOWED = "WIDOWED", "Viúvo"
 
+
     member_code = models.CharField(
         max_length=20,
-        unique=True
+        unique=True,
+        blank=True
     )
 
     family = models.ForeignKey(
@@ -129,3 +131,18 @@ class Member(models.Model):
 
     def __str__(self):
         return self.full_name
+    
+    def save(self, *args, **kwargs):
+
+        if not self.member_code:
+
+            last_member = Member.objects.order_by('-id').first()
+
+            if last_member:
+                last_id = last_member.id + 1
+            else:
+                last_id = 1
+
+            self.member_code = f"MEM{last_id:04d}"
+
+        super().save(*args, **kwargs)
