@@ -47,6 +47,8 @@ INSTALLED_APPS = [
     'events',
     'groups',
     'dashboard',
+    'drf_spectacular',
+
     
     
     
@@ -55,10 +57,21 @@ INSTALLED_APPS = [
 ]
 
 REST_FRAMEWORK = {
+
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
+
+    "DEFAULT_SCHEMA_CLASS":
+        "drf_spectacular.openapi.AutoSchema",
 }
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Church Management System API",
+    "DESCRIPTION": "API para gestão paroquial",
+    "VERSION": "1.0.0",
+}
+
 AUTH_USER_MODEL = "accounts.User"
 
 MIDDLEWARE = [
