@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'groups',
     'dashboard',
     'drf_spectacular',
+    'finance',
 
     
     
