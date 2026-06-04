@@ -50,6 +50,8 @@ INSTALLED_APPS = [
     'dashboard',
     'drf_spectacular',
     'finance',
+    'certificates',
+    
 
     
     

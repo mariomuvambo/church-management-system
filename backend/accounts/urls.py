@@ -63,4 +63,6 @@ urlpatterns = [
         LogoutView.as_view(),
         name="logout"
     ),
+    
+    
 ]
