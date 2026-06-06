@@ -2,6 +2,7 @@ from django.db import models
 from members.models import Member
 
 
+
 class Sacrament(models.Model):
 
     class SacramentType(models.TextChoices):
@@ -56,3 +57,5 @@ class Sacrament(models.Model):
 
     def __str__(self):
         return f"{self.member.full_name} - {self.sacrament_type}"
+
+        

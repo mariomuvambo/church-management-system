@@ -56,5 +56,9 @@ class SacramentDashboardView(APIView):
                 sacrament_type="CONFIRMATION"
             ).count(),
 
+            "marriages": Sacrament.objects.filter(
+                sacrament_type="MARRIAGE"
+            ).count(),
+
             "total": Sacrament.objects.count()
         })

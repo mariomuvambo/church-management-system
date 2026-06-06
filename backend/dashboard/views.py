@@ -1,4 +1,5 @@
 from django.db.models import Sum
+from finance.models import Expense
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -44,7 +45,17 @@ class SystemDashboardView(
             )["total"]
             or 0
         )
+        total_expenses = (
+            Expense.objects.aggregate(
+                total=Sum("amount")
+            )["total"]
+            or 0
+        )
 
+        balance = (
+            total_contributions -
+            total_expenses
+        )
         return Response({
 
             "members":
@@ -59,9 +70,17 @@ class SystemDashboardView(
             "contributions":
                 total_contributions,
 
+            "expenses":
+                total_expenses,
+
+            "balance":
+                balance,
+
             "events":
                 Event.objects.count(),
 
             "groups":
                 Group.objects.count()
         })
+
+        
