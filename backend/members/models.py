@@ -16,7 +16,7 @@ class Family(models.Model):
     )
 
     address = models.TextField(
-        blank=True,
+        blank=True, 
         null=True
     )
 

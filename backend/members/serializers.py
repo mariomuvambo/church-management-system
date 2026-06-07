@@ -1,5 +1,8 @@
 from rest_framework import serializers
 from .models import Member, Family
+from sacraments.serializers import (
+    SacramentSummarySerializer
+)
 
 
 class FamilySerializer(serializers.ModelSerializer):
@@ -15,7 +18,14 @@ class MemberSerializer(serializers.ModelSerializer):
         source="family.family_name",
         read_only=True
     )
+    
+    sacraments = SacramentSummarySerializer(
+        many=True,
+        read_only=True
+    )
 
     class Meta:
         model = Member
         fields = "__all__"
+
+   

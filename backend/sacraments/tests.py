@@ -3,6 +3,8 @@ from datetime import date
 from rest_framework.test import APITestCase
 from rest_framework import status
 
+from datetime import date
+
 from accounts.models import User
 from members.models import Member
 from sacraments.models import Sacrament
@@ -114,4 +116,42 @@ class SacramentTests(APITestCase):
         self.assertEqual(
             len(response.data),
             1
+        )
+
+
+    def test_create_baptism_with_details(self):
+
+        response = self.client.post(
+            "/api/sacraments/",
+            {
+                "member": self.member.id,
+                "sacrament_type": "BAPTISM",
+                "date": str(date.today()),
+                "celebrant": "Pe. João",
+
+                "father_name": "José Muvambo",
+                "mother_name": "Maria Muvambo",
+
+                "godfather_name": "Carlos Silva",
+                "godmother_name": "Ana Silva",
+
+                "birth_place": "Maputo",
+                "birth_date": "2000-01-01"
+            },
+            format="json"
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_201_CREATED
+        )
+
+        self.assertEqual(
+            response.data["father_name"],
+            "José Muvambo"
+        )
+
+        self.assertEqual(
+            response.data["mother_name"],
+            "Maria Muvambo"
         )

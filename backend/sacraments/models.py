@@ -51,6 +51,71 @@ class Sacrament(models.Model):
         null=True
     )
 
+    # Dados de Batismo
+
+    father_name = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    mother_name = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    godfather_name = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    godmother_name = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    birth_date = models.DateField(
+        blank=True,
+        null=True
+    )
+
+    birth_place = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    # Dados de Crisma
+
+    confirmation_sponsor = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    # Dados de Casamento
+
+    spouse_name = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    witness_1 = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    witness_2 = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
     created_at = models.DateTimeField(
         auto_now_add=True
     )

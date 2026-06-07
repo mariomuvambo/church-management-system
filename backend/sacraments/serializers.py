@@ -13,3 +13,17 @@ class SacramentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Sacrament
         fields = "__all__"
+
+class SacramentSummarySerializer(
+    serializers.ModelSerializer
+):
+
+    class Meta:
+        model = Sacrament
+
+        fields = [
+            "id",
+            "sacrament_type",
+            "date",
+            "celebrant"
+        ]

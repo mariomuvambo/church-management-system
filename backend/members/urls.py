@@ -1,32 +1,7 @@
-from django.urls import path
+from rest_framework.routers import DefaultRouter
+from .views import MemberViewSet
 
-from .views import (
-    MemberListCreateView,
-    MemberDetailView,
-    MemberDashboardView,
-    MemberSacramentHistoryView,
-)
+router = DefaultRouter()
+router.register(r"", MemberViewSet, basename="members")
 
-urlpatterns = [
-    path(
-        "",
-        MemberListCreateView.as_view(),
-        name="member-list"
-    ),
-
-    path(
-        "<int:pk>/",
-        MemberDetailView.as_view(),
-        name="member-detail"
-    ),
-    path(
-        "dashboard/",
-        MemberDashboardView.as_view(),
-        name="member-dashboard"
-    ),
-    path(
-        "<int:member_id>/sacraments/",
-        MemberSacramentHistoryView.as_view(),
-        name="member-sacraments"
-    ),
-]
+urlpatterns = router.urls
