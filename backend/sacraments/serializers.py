@@ -1,5 +1,4 @@
 from rest_framework import serializers
-
 from .models import Sacrament
 
 
@@ -13,3 +12,6 @@ class SacramentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Sacrament
         fields = "__all__"
+
+    def create(self, validated_data):
+        return Sacrament.objects.create(**validated_data)

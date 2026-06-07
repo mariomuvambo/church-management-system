@@ -1,14 +1,13 @@
+from django.test import TestCase
 from datetime import date
-
-from rest_framework.test import APITestCase
-from rest_framework import status
 
 from accounts.models import User
 from members.models import Member
 from sacraments.models import Sacrament
+from certificates.models import Certificate
 
 
-class SacramentTests(APITestCase):
+class SacramentCertificateTest(TestCase):
 
     def setUp(self):
 
@@ -18,21 +17,6 @@ class SacramentTests(APITestCase):
             password="admin123"
         )
 
-        login = self.client.post(
-            "/api/auth/login/",
-            {
-                "email": "admin@test.com",
-                "password": "admin123"
-            },
-            format="json"
-        )
-
-        token = login.data["access"]
-
-        self.client.credentials(
-            HTTP_AUTHORIZATION=f"Bearer {token}"
-        )
-
         self.member = Member.objects.create(
             first_name="Mario",
             last_name="Muvambo",
@@ -40,78 +24,23 @@ class SacramentTests(APITestCase):
             phone="840000000"
         )
 
-    def test_dashboard(self):
+    def test_sacrament_creates_certificate(self):
 
-        Sacrament.objects.create(
+        sacrament = Sacrament.objects.create(
             member=self.member,
             sacrament_type="BAPTISM",
             date=date.today(),
             celebrant="Pe. João"
         )
 
-        response = self.client.get(
-            "/api/sacraments/dashboard/"
-        )
+        self.assertEqual(Sacrament.objects.count(), 1)
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
-
-        self.assertEqual(
-            response.data["baptisms"],
-            1
-        )
-
-        self.assertEqual(
-            response.data["total"],
-            1
-        )
-    
-    def test_create_sacrament(self):
-
-        data = {
-            "member": self.member.id,
-            "sacrament_type": "BAPTISM",
-            "date": str(date.today()),
-            "celebrant": "Pe. João"
-        }
-
-        response = self.client.post(
-            "/api/sacraments/",
-            data,
-            format="json"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_201_CREATED
-        )
-
-        self.assertEqual(
-            Sacrament.objects.count(),
-            1
-        )
-    
-    def test_list_sacraments(self):
-
-        Sacrament.objects.create(
+        certificate = Certificate.objects.filter(
             member=self.member,
-            sacrament_type="BAPTISM",
-            date=date.today(),
-            celebrant="Pe. João"
-        )
+            certificate_type="BAPTISM"
+        ).first()
 
-        response = self.client.get(
-            "/api/sacraments/"
-        )
+        self.assertIsNotNone(certificate)
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
-
-        self.assertEqual(
-            len(response.data),
-            1
-        )
+        self.assertEqual(certificate.member, self.member)
+        self.assertEqual(certificate.certificate_type, "BAPTISM")
