@@ -1,19 +1,8 @@
 from django.urls import path
-from .views import (
-    ParishSummaryReportView,
-    FinanceReportView,
-)
+from .views import ParishSummaryReportView, FinanceReportView, ParishDashboardView
 
 urlpatterns = [
-    path(
-        "parish-summary/",
-        ParishSummaryReportView.as_view(),
-        name="report-summary"
-    ),
-
-    path(
-        "finance/",
-        FinanceReportView.as_view(),
-        name="report-finance"
-    ),
+    path("parish-summary/", ParishSummaryReportView.as_view()),
+    path("finance/", FinanceReportView.as_view()),
+    path("dashboard/", ParishDashboardView.as_view()),
 ]
