@@ -252,6 +252,7 @@ class ReportsChartsView(APIView):
                 **values
             })
 
+
         # =========================
         # 3. TOP MEMBERS
         # =========================
@@ -285,6 +286,21 @@ class ReportsChartsView(APIView):
             }
             for item in members_growth_qs
         ]
+        events_by_month = (
+            Event.objects
+            .annotate(month=TruncMonth("start_date"))
+            .values("month")
+            .annotate(total=Count("id"))
+            .order_by("month")
+        )
+
+        events_chart = [
+            {
+                "month": item["month"].strftime("%Y-%m"),
+                "total": item["total"]
+            }
+            for item in events_by_month
+        ]
 
        
 
@@ -295,4 +311,5 @@ class ReportsChartsView(APIView):
             "top_members": top_members_chart,
             "members_growth": members_growth,
             "contributions_by_category": contributions_by_category,
+            "events_over_time": events_chart,
         })
