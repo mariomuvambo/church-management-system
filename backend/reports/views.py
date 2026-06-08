@@ -7,8 +7,11 @@ from sacraments.models import Sacrament
 from contributions.models import Contribution
 from events.models import Event
 from certificates.models import Certificate
-from django.db.models import Sum
+from django.db.models import Count, Sum
 from datetime import date, timedelta
+from reports.utils import get_date_range
+from django.db.models.functions import TruncMonth, TruncWeek
+from collections import defaultdict
 
 
 
@@ -90,8 +93,11 @@ class ParishDashboardView(APIView):
 
         start, end = get_date_range(request)
 
-        contributions_qs = Contribution.objects.all()
+        members_qs = Member.objects.all()
         sacraments_qs = Sacrament.objects.all()
+        certificates_qs = Certificate.objects.all()
+        events_qs = Event.objects.all()
+        contributions_qs = Contribution.objects.all()
 
         if start:
             contributions_qs = contributions_qs.filter(contribution_date__range=[start, end])
@@ -111,11 +117,11 @@ class ParishDashboardView(APIView):
 
         return Response({
             "overview": {
-                "members": Member.objects.count(),
-                "active_members": Member.objects.filter(active=True).count(),
-                "sacraments": Sacrament.objects.count(),
-                "certificates": Certificate.objects.count(),
-                "events": Event.objects.count(),
+                "members": members_qs.count(),
+                "active_members": members_qs.filter(active=True).count(),
+                "sacraments": sacraments_qs.count(),
+                "certificates": certificates_qs.count(),
+                "events": events_qs.count(),
             },
             "financial": {
                 "income": total_contributions,
@@ -139,4 +145,66 @@ class ParishDashboardView(APIView):
                 }
                 for m in top_members
             ]   
+        })
+
+class ReportsChartsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+
+        # =========================
+        # 1. CONTRIBUTIONS OVER TIME
+        # =========================
+        contributions_by_month = (
+            Contribution.objects
+            .annotate(month=TruncMonth("contribution_date"))
+            .values("month")
+            .annotate(total=Sum("amount"))
+            .order_by("month")
+        )
+
+        contributions_chart = [
+            {
+                "month": item["month"].strftime("%Y-%m") if item["month"] else None,
+                "total": item["total"]
+            }
+            for item in contributions_by_month
+        ]
+
+        # =========================
+        # 2. SACRAMENTS BREAKDOWN
+        # =========================
+        sacraments = Sacrament.objects.values("sacrament_type").annotate(total=Count("id")
+        )
+                          
+
+        sacraments_chart = [
+            {
+                "type": s["sacrament_type"],
+                "total": s["total"]
+            }
+            for s in sacraments
+        ]
+
+        # =========================
+        # 3. TOP MEMBERS
+        # =========================
+        top_members = (
+            Member.objects
+            .annotate(total=Sum("contributions__amount"))
+            .order_by("-total")[:5]
+        )
+
+        top_members_chart = [
+            {
+                "name": m.full_name,
+                "total": m.total or 0
+            }
+            for m in top_members
+        ]
+
+        return Response({
+            "contributions_over_time": contributions_chart,
+            "sacraments_breakdown": sacraments_chart,
+            "top_members": top_members_chart
         })
