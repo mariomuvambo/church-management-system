@@ -108,6 +108,26 @@ class ParishDashboardView(APIView):
             total=Sum("amount")
         )["total"] or 0
 
+        members_count = members_qs.count()
+
+        active_members_count = members_qs.filter(
+            active=True
+        ).count()
+
+        contributions_count = contributions_qs.count()
+
+        average_contribution = (
+            total_contributions / contributions_count
+            if contributions_count > 0
+            else 0
+        )
+
+        active_members_rate = (
+            (active_members_count / members_count) * 100
+            if members_count > 0
+            else 0
+        )
+
 
         top_members = Member.objects.annotate(
             total_contributions=Sum("contributions__amount")
@@ -116,6 +136,18 @@ class ParishDashboardView(APIView):
         recent_contributions = Contribution.objects.order_by("-created_at")[:5]
 
         return Response({
+            "kpis": {
+                "total_income": total_contributions,
+                "average_contribution": round(
+                    average_contribution,
+                    2
+                ),
+                "active_members_rate": round(
+                    active_members_rate,
+                    2
+                ),
+                "contributions_count": contributions_count
+            },
             "overview": {
                 "members": members_qs.count(),
                 "active_members": members_qs.filter(active=True).count(),
@@ -203,8 +235,17 @@ class ReportsChartsView(APIView):
             for m in top_members
         ]
 
+        members_growth = (
+            Member.objects
+            .annotate(month=TruncMonth("created_at"))
+            .values("month")
+            .annotate(total=Count("id"))
+            .order_by("month")
+        )
+
         return Response({
             "contributions_over_time": contributions_chart,
             "sacraments_breakdown": sacraments_chart,
-            "top_members": top_members_chart
+            "top_members": top_members_chart,
+            "members_growth": members_growth
         })
