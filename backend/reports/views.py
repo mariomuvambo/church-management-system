@@ -225,6 +225,33 @@ class ReportsChartsView(APIView):
             for s in sacraments
         ]
 
+        sacraments_by_month = (
+            Sacrament.objects
+            .annotate(month=TruncMonth("date"))
+            .values("month", "sacrament_type")
+            .annotate(total=Count("id"))
+            .order_by("month")
+        )
+
+        monthly_data = defaultdict(dict)
+
+        for item in sacraments_by_month:
+
+            month = item["month"].strftime("%Y-%m")
+
+            monthly_data[month][
+                item["sacrament_type"]
+            ] = item["total"]
+
+        sacraments_over_time = []
+
+        for month, values in monthly_data.items():
+
+            sacraments_over_time.append({
+                "month": month,
+                **values
+            })
+
         # =========================
         # 3. TOP MEMBERS
         # =========================
@@ -241,7 +268,7 @@ class ReportsChartsView(APIView):
             }
             for m in top_members
         ]
-        
+
         members_growth_qs = (
             Member.objects
             .annotate(month=TruncMonth("created_at"))
@@ -264,9 +291,8 @@ class ReportsChartsView(APIView):
         return Response({
             "contributions_over_time": contributions_chart,
             "sacraments_breakdown": sacraments_chart,
+            "sacraments_over_time": sacraments_over_time,
             "top_members": top_members_chart,
             "members_growth": members_growth,
             "contributions_by_category": contributions_by_category,
-            
-
         })
