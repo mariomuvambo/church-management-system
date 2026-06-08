@@ -85,4 +85,8 @@ urlpatterns = [
         "api/certificates/",
         include("certificates.urls")
     ),
+    path(
+        "api/reports/",
+        include("reports.urls")
+    ),
 ]
