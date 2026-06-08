@@ -184,6 +184,13 @@ class ReportsChartsView(APIView):
 
     def get(self, request):
 
+        contributions_by_category = (
+            Contribution.objects
+            .values("category__name")
+            .annotate(total=Sum("amount"))
+            .order_by("-total")
+        )
+
         # =========================
         # 1. CONTRIBUTIONS OVER TIME
         # =========================
@@ -234,8 +241,8 @@ class ReportsChartsView(APIView):
             }
             for m in top_members
         ]
-
-        members_growth = (
+        
+        members_growth_qs = (
             Member.objects
             .annotate(month=TruncMonth("created_at"))
             .values("month")
@@ -243,9 +250,23 @@ class ReportsChartsView(APIView):
             .order_by("month")
         )
 
+        members_growth = [
+            {
+                "month": item["month"].strftime("%Y-%m")
+                if item["month"] else None,
+                "total": item["total"]
+            }
+            for item in members_growth_qs
+        ]
+
+       
+
         return Response({
             "contributions_over_time": contributions_chart,
             "sacraments_breakdown": sacraments_chart,
             "top_members": top_members_chart,
-            "members_growth": members_growth
+            "members_growth": members_growth,
+            "contributions_by_category": contributions_by_category,
+            
+
         })
