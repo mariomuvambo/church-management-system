@@ -13,8 +13,6 @@ from reports.utils import get_date_range
 from django.db.models.functions import TruncMonth, TruncWeek
 from collections import defaultdict
 
-
-
 def get_date_range(request):
 
     period = request.query_params.get("period")
@@ -312,4 +310,129 @@ class ReportsChartsView(APIView):
             "members_growth": members_growth,
             "contributions_by_category": contributions_by_category,
             "events_over_time": events_chart,
+        })
+
+class ParishAnalyticsView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+
+        total_members = Member.objects.count()
+
+        active_members = Member.objects.filter(
+            active=True
+        ).count()
+
+        total_contributions = (
+            Contribution.objects.aggregate(
+                total=Sum("amount")
+            )["total"] or 0
+        )
+
+        total_contributors = (
+            Contribution.objects.values(
+                "member"
+            ).distinct().count()
+        )
+
+        total_contributions_count = (
+            Contribution.objects.count()
+        )
+
+        average_contribution = (
+            total_contributions /
+            total_contributions_count
+            if total_contributions_count > 0
+            else 0
+        )
+
+        average_per_member = (
+            total_contributions /
+            total_members
+            if total_members > 0
+            else 0
+        )
+
+        active_members_rate = (
+            active_members /
+            total_members * 100
+            if total_members > 0
+            else 0
+        )
+
+        contributors_rate = (
+            total_contributors /
+            total_members * 100
+            if total_members > 0
+            else 0
+        )
+
+        sacraments_total = (
+            Sacrament.objects.count()
+        )
+
+        most_common_sacrament = (
+            Sacrament.objects
+            .values("sacrament_type")
+            .annotate(total=Count("id"))
+            .order_by("-total")
+            .first()
+        )
+
+        current_month = date.today().month
+        current_year = date.today().year
+
+        new_members_month = (
+            Member.objects.filter(
+                created_at__month=current_month,
+                created_at__year=current_year
+            ).count()
+        )
+
+        new_members_year = (
+            Member.objects.filter(
+                created_at__year=current_year
+            ).count()
+        )
+
+        return Response({
+
+            "financial_health": {
+                "total_income": total_contributions,
+                "average_per_member": round(
+                    average_per_member,
+                    2
+                ),
+                "average_contribution": round(
+                    average_contribution,
+                    2
+                )
+            },
+
+            "engagement": {
+                "active_members_rate": round(
+                    active_members_rate,
+                    2
+                ),
+                "contributors_rate": round(
+                    contributors_rate,
+                    2
+                )
+            },
+
+            "sacraments": {
+                "total": sacraments_total,
+                "most_common": (
+                    most_common_sacrament["sacrament_type"]
+                    if most_common_sacrament
+                    else None
+                )
+            },
+
+            "growth": {
+                "new_members_this_month": new_members_month,
+                "new_members_this_year": new_members_year
+            }
+
         })
