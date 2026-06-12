@@ -1,26 +1,69 @@
 import { Tabs, router } from "expo-router";
-import { useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+import {
+  useEffect,
+  useState,
+} from "react";
+
 export default function TabLayout() {
+
+  const [loading, setLoading] =
+    useState(true);
+
   useEffect(() => {
-    const check = async () => {
-      const token = await AsyncStorage.getItem("access_token");
+
+    const verify = async () => {
+
+      const token =
+        await AsyncStorage.getItem(
+          "access_token"
+        );
 
       if (!token) {
+
         router.replace("/login");
+
       }
+
+      setLoading(false);
     };
 
-    check();
+    verify();
+
   }, []);
+
+  if (loading) return null;
 
   return (
     <Tabs>
-      <Tabs.Screen name="index" options={{ title: "Dashboard" }} />
-      <Tabs.Screen name="members" />
-      <Tabs.Screen name="events" />
-      <Tabs.Screen name="profile" />
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: "Dashboard",
+        }}
+      />
+
+      <Tabs.Screen
+        name="members"
+        options={{
+          title: "Membros",
+        }}
+      />
+
+      <Tabs.Screen
+        name="events"
+        options={{
+          title: "Eventos",
+        }}
+      />
+
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: "Perfil",
+        }}
+      />
     </Tabs>
   );
 }

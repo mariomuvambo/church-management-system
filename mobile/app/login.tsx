@@ -14,7 +14,7 @@ export default function LoginScreen() {
       await AsyncStorage.setItem("access_token", data.access);
       await AsyncStorage.setItem("refresh_token", data.refresh);
 
-      router.replace("/dashboard");
+      router.replace("/(tabs)");
 
     } catch (error) {
       Alert.alert("Erro", "Credenciais inválidas");

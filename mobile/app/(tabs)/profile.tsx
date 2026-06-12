@@ -1,20 +1,42 @@
-import { View, Text, Button } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import {
+  View,
+  Text,
+  Button,
+} from "react-native";
+
 import { router } from "expo-router";
 
-export default function Profile() {
-  const logout = async () => {
-    await AsyncStorage.removeItem("access_token");
-    await AsyncStorage.removeItem("refresh_token");
+import { logout }
+  from "../../services/logout";
 
-    router.replace("/login");
-  };
+export default function ProfileScreen() {
+
+  const handleLogout =
+    async () => {
+
+      await logout();
+
+      router.replace("/login");
+    };
 
   return (
-    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-      <Text>Perfil</Text>
+    <View
+      style={{
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    >
 
-      <Button title="Logout" onPress={logout} />
+      <Text>
+        Perfil
+      </Text>
+
+      <Button
+        title="Logout"
+        onPress={handleLogout}
+      />
+
     </View>
   );
 }
