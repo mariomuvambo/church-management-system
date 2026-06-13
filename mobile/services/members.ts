@@ -25,25 +25,19 @@ export const searchMembers =
 };
 
 
-export const getMember = async (
-  id: number
-) => {
-
-  const response =
-    await api.get(
-      `/members/${id}/`
-    );
-
+export const getMember = async (id: number) => {
+  const response = await api.get(`/members/${id}/`);
   return response.data;
 };
 
-export const getMemberSacraments =
-  async (id: number) => {
-
-    const response =
-      await api.get(
-        `/members/${id}/sacraments/`
-      );
-
-    return response.data;
+export const getMemberSacraments = async (id: number) => {
+  const response = await api.get(`/members/${id}/sacraments/`);
+  return response.data;
 };
+
+
+export const deleteMember = async (id: number) => {
+  const response = await api.delete(`/members/${id}/`);
+  return response.data;
+};
+

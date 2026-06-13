@@ -7,29 +7,33 @@ const api = axios.create({
   timeout: 10000,
 });
 
-// REQUEST INTERCEPTOR
 api.interceptors.request.use(
   async (config) => {
-    const token = await AsyncStorage.getItem("access_token");
+    const token = await AsyncStorage.getItem(
+      "access_token"
+    );
 
     if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+      config.headers.Authorization =
+        `Bearer ${token}`;
     }
 
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
-// RESPONSE INTERCEPTOR
 api.interceptors.response.use(
   (response) => response,
+
   async (error) => {
+
     if (error.response?.status === 401) {
-      await AsyncStorage.removeItem("access_token");
-      await AsyncStorage.removeItem("refresh_token");
+
+      await AsyncStorage.multiRemove([
+        "access_token",
+        "refresh_token",
+      ]);
 
       router.replace("/login");
     }

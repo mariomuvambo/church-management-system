@@ -14,3 +14,17 @@ export const login = async (email: string, password: string) => {
 
   return response.data;
 };
+
+export const refreshToken = async (
+  refresh: string
+) => {
+
+  const response = await api.post(
+    "/auth/token/refresh/",
+    {
+      refresh,
+    }
+  );
+
+  return response.data;
+};
