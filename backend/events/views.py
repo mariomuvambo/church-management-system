@@ -4,6 +4,7 @@ from rest_framework.permissions import (
 )
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.filters import SearchFilter
 
 from .models import (
     Event,
@@ -128,3 +129,24 @@ class EventDashboardView(
             "attendance_rate":
                 attendance_rate
         })
+
+
+class EventListCreateView(
+    generics.ListCreateAPIView
+):
+    queryset = (
+        Event.objects.all()
+        .order_by("-id")
+    )
+
+    serializer_class = EventSerializer
+    permission_classes = [IsAuthenticated]
+
+    filter_backends = [SearchFilter]
+
+    search_fields = [
+        "title",
+        "location",
+        "organizer",
+        "status",
+    ]
