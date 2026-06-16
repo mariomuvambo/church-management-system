@@ -3,6 +3,7 @@ import {
   Text,
   ActivityIndicator,
   ScrollView,
+  TouchableOpacity,
 } from "react-native";
 
 import {
@@ -13,6 +14,10 @@ import {
 import {
   getDashboard,
 } from "../../services/dashboard";
+
+import { router } from "expo-router";
+
+
 
 export default function DashboardScreen() {
 
@@ -164,7 +169,10 @@ export default function DashboardScreen() {
 
       <View
         style={{
-          backgroundColor: "#d4edda",
+          backgroundColor:
+            dashboard.balance >= 0
+              ? "#d4edda"
+              : "#f8d7da",
           padding: 15,
           marginBottom: 10,
           borderRadius: 10,
@@ -173,6 +181,31 @@ export default function DashboardScreen() {
         <Text>📈 Saldo</Text>
         <Text>{dashboard.balance} MT</Text>
       </View>
+
+      <TouchableOpacity
+        style={{
+          backgroundColor: "#2563eb",
+          padding: 15,
+          borderRadius: 10,
+          alignItems: "center",
+          marginTop: 15,
+          marginBottom: 20,
+        }}
+        onPress={() =>
+          router.push("/reports/financial")
+        }
+      >
+        <Text
+          style={{
+            color: "#fff",
+            fontWeight: "bold",
+          }}
+        >
+          Ver Relatório Financeiro
+        </Text>
+      </TouchableOpacity>
+
+
 
     </ScrollView>
   );
