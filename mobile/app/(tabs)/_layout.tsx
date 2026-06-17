@@ -57,6 +57,13 @@ export default function TabLayout() {
           title: "Eventos",
         }}
       />
+      
+      <Tabs.Screen
+        name="groups"
+        options={{
+          title: "Grupos",
+        }}
+      />
 
       <Tabs.Screen
         name="profile"

@@ -174,12 +174,14 @@ export default function DashboardScreen() {
               ? "#d4edda"
               : "#f8d7da",
           padding: 15,
-          marginBottom: 10,
           borderRadius: 10,
         }}
       >
         <Text>📈 Saldo</Text>
-        <Text>{dashboard.balance} MT</Text>
+
+        <Text>
+          {dashboard.balance} MT
+        </Text>
       </View>
 
       <TouchableOpacity
