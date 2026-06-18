@@ -66,6 +66,13 @@ export default function TabLayout() {
       />
 
       <Tabs.Screen
+        name="finance"
+        options={{
+          title: "Finanças",
+        }}
+      />
+
+      <Tabs.Screen
         name="profile"
         options={{
           title: "Perfil",
