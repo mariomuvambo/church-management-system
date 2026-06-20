@@ -1,4 +1,4 @@
-from django.db.models import Sum
+from django.db.models import Sum, F
 
 from rest_framework import viewsets
 from rest_framework.decorators import action
@@ -68,8 +68,19 @@ class ExpenseViewSet(
             total_income - total_expenses
         )
 
+        expenses_by_category = (
+            Expense.objects
+            .values(
+                category_name=F("category__name")
+            )
+            .annotate(
+                total=Sum("amount")
+            )
+        )
+
         return Response({
             "income": total_income,
             "expenses": total_expenses,
-            "balance": balance
+            "balance": balance,
+            "by_category": expenses_by_category
         })
