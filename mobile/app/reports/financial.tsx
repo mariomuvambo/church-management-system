@@ -24,9 +24,7 @@ export default function FinancialReportScreen() {
     useState<any>(null);
 
   useEffect(() => {
-
     loadReport();
-
   }, []);
 
   const loadReport = async () => {
@@ -36,16 +34,23 @@ export default function FinancialReportScreen() {
       const data =
         await getFinancialReport();
 
+      console.log(
+        "REPORT:",
+        JSON.stringify(data, null, 2)
+      );
+
       setReport(data);
 
     } catch (error) {
 
-      console.log(error);
+      console.log(
+        "Erro relatório:",
+        error
+      );
 
     } finally {
 
       setLoading(false);
-
     }
   };
 
@@ -65,61 +70,103 @@ export default function FinancialReportScreen() {
         Relatório Financeiro
       </Text>
 
-      <View style={styles.card}>
-
+      {/* Receita */}
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: "#dcfce7" },
+        ]}
+      >
         <Text style={styles.label}>
-          Total Arrecadado
+          💰 Receita
         </Text>
 
         <Text style={styles.value}>
-          {report.total_contributions} MT
+          {report?.income ?? 0} MT
         </Text>
-
       </View>
 
-      <View style={styles.card}>
-
+      {/* Despesas */}
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: "#fee2e2" },
+        ]}
+      >
         <Text style={styles.label}>
-          Este Mês
+          💸 Despesas
         </Text>
 
         <Text style={styles.value}>
-          {report.this_month} MT
+          {report?.expenses ?? 0} MT
         </Text>
-
       </View>
 
-      <View style={styles.card}>
-
+      {/* Saldo */}
+      <View
+        style={[
+          styles.card,
+          {
+            backgroundColor:
+              report?.balance >= 0
+                ? "#dbeafe"
+                : "#fecaca",
+          },
+        ]}
+      >
         <Text style={styles.label}>
-          Contribuintes
+          📊 Saldo
         </Text>
 
         <Text style={styles.value}>
-          {report.contributors}
+          {report?.balance ?? 0} MT
         </Text>
-
       </View>
 
+      {/* Categorias */}
       <Text style={styles.section}>
-        Por Categoria
+        Despesas por Categoria
       </Text>
 
-      {report.by_category?.map(
-        (item: any, index: number) => (
-          <View
-            key={index}
-            style={styles.categoryCard}
-          >
-            <Text>
-              {item.category_name}
-            </Text>
+      {report?.by_category?.length > 0 ? (
 
-            <Text>
-              {item.total} MT
-            </Text>
-          </View>
+        report.by_category.map(
+          (
+            item: any,
+            index: number
+          ) => (
+
+            <View
+              key={index}
+              style={styles.categoryCard}
+            >
+              <Text>
+                {item.category_name}
+              </Text>
+
+              <Text
+                style={{
+                  fontWeight: "bold",
+                }}
+              >
+                {item.total} MT
+              </Text>
+
+            </View>
+          )
         )
+
+      ) : (
+
+        <Text
+          style={{
+            color: "#666",
+            marginTop: 10,
+          }}
+        >
+          Nenhuma despesa encontrada.
+        </Text>
+
       )}
 
     </ScrollView>
@@ -146,14 +193,14 @@ const styles = StyleSheet.create({
   },
 
   card: {
-    backgroundColor: "#f5f5f5",
     padding: 15,
     borderRadius: 10,
     marginBottom: 10,
   },
 
   label: {
-    color: "#666",
+    color: "#555",
+    marginBottom: 5,
   },
 
   value: {
@@ -176,6 +223,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     flexDirection: "row",
     justifyContent: "space-between",
+    backgroundColor: "#fff",
   },
 
 });
