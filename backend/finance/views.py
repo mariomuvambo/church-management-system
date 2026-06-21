@@ -47,40 +47,75 @@ class ExpenseViewSet(
         )
 
     @action(
-        detail=False,
-        methods=["get"]
-    )
+    detail=False,
+    methods=["get"]
+)
+    
     def dashboard(self, request):
 
+        month = request.query_params.get("month")
+        year = request.query_params.get("year")
+
+        if month:
+            month = int(month)
+
+        if year:
+            year = int(year)
+
+        contributions = Contribution.objects.all()
+        expenses = Expense.objects.all()
+
+        if month:
+            contributions = contributions.filter(
+                contribution_date__month=month
+            )
+
+            expenses = expenses.filter(
+                expense_date__month=month
+            )
+
+        if year:
+            contributions = contributions.filter(
+                contribution_date__year=year
+            )
+
+            expenses = expenses.filter(
+                expense_date__year=year
+            )
+
         total_income = (
-            Contribution.objects.aggregate(
+            contributions.aggregate(
                 total=Sum("amount")
             )["total"] or 0
         )
 
         total_expenses = (
-            Expense.objects.aggregate(
+            expenses.aggregate(
                 total=Sum("amount")
             )["total"] or 0
         )
 
         balance = (
-            total_income - total_expenses
+            total_income -
+            total_expenses
         )
 
         expenses_by_category = (
-            Expense.objects
+            expenses
             .values(
                 category_name=F("category__name")
             )
             .annotate(
                 total=Sum("amount")
             )
+            .order_by("-total")
         )
 
         return Response({
             "income": total_income,
             "expenses": total_expenses,
             "balance": balance,
-            "by_category": expenses_by_category
+            "by_category": expenses_by_category,
+            "month": month,
+            "year": year,
         })
