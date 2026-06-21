@@ -15,6 +15,9 @@ import {
   getFinancialReport,
 } from "../../services/reports";
 
+import { Picker } from "@react-native-picker/picker";
+
+
 export default function FinancialReportScreen() {
 
   const [loading, setLoading] =
@@ -22,37 +25,41 @@ export default function FinancialReportScreen() {
 
   const [report, setReport] =
     useState<any>(null);
+  
+    
+  const [month, setMonth] =
+  useState(new Date().getMonth() + 1);
 
-  useEffect(() => {
+  const [year, setYear] =
+  useState(new Date().getFullYear());
+
+
+ useEffect(() => {
     loadReport();
-  }, []);
+  }, [month, year]);
 
   const loadReport = async () => {
 
-    try {
+  try {
 
-      const data =
-        await getFinancialReport();
-
-      console.log(
-        "REPORT:",
-        JSON.stringify(data, null, 2)
+    const data =
+      await getFinancialReport(
+        month,
+        year
       );
 
-      setReport(data);
+    setReport(data);
 
-    } catch (error) {
+  } catch (error) {
 
-      console.log(
-        "Erro relatório:",
-        error
-      );
+    console.log(error);
 
-    } finally {
+  } finally {
 
-      setLoading(false);
-    }
-  };
+    setLoading(false);
+
+  }
+};
 
   if (loading) {
 
@@ -66,9 +73,50 @@ export default function FinancialReportScreen() {
   return (
     <ScrollView style={styles.container}>
 
-      <Text style={styles.title}>
-        Relatório Financeiro
-      </Text>
+      
+    <Text style={styles.title}>
+  Relatório Financeiro
+</Text>
+
+{/* Filtros */}
+    <Picker
+      selectedValue={month}
+      onValueChange={(value) => setMonth(value)}
+      style={styles.picker}
+      
+    >
+      <Picker.Item label="Janeiro" value={1} />
+      <Picker.Item label="Fevereiro" value={2} />
+      <Picker.Item label="Março" value={3} />
+      <Picker.Item label="Abril" value={4} />
+      <Picker.Item label="Maio" value={5} />
+      <Picker.Item label="Junho" value={6} />
+      <Picker.Item label="Julho" value={7} />
+      <Picker.Item label="Agosto" value={8} />
+      <Picker.Item label="Setembro" value={9} />
+      <Picker.Item label="Outubro" value={10} />
+      <Picker.Item label="Novembro" value={11} />
+      <Picker.Item label="Dezembro" value={12} />
+    </Picker>
+
+    <Picker
+      selectedValue={year}
+      onValueChange={(value) => setYear(value)}
+    >
+      <Picker.Item label="2025" value={2025} />
+      <Picker.Item label="2026" value={2026} />
+      <Picker.Item label="2027" value={2027} />
+    </Picker>
+
+    {/* Receita */}
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: "#dcfce7" },
+      ]}
+    >
+
+</View>
 
       {/* Receita */}
       <View
@@ -225,5 +273,11 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     backgroundColor: "#fff",
   },
+
+  picker: {
+  backgroundColor: "#fff",
+  marginBottom: 10,
+  borderRadius: 8,
+},
 
 });
