@@ -6,6 +6,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
 from contributions.models import Contribution
+from django.db.models.functions import ExtractMonth
 
 from .models import (
     ExpenseCategory,
@@ -30,6 +31,8 @@ class ExpenseCategoryViewSet(
 class ExpenseViewSet(
     viewsets.ModelViewSet
 ):
+    
+    
 
     queryset = Expense.objects.all().order_by(
         "-expense_date"
@@ -111,11 +114,61 @@ class ExpenseViewSet(
             .order_by("-total")
         )
 
+        latest_expenses = (
+            expenses
+            .order_by("-expense_date")[:5]
+            .values(
+                "description",
+                "amount",
+                "expense_date"
+            )
+        )
+
         return Response({
             "income": total_income,
             "expenses": total_expenses,
             "balance": balance,
             "by_category": expenses_by_category,
+            "latest_expenses": latest_expenses,
             "month": month,
             "year": year,
+        })
+    
+    @action(
+    detail=False,
+    methods=["get"]
+)
+    def monthly_summary(self, request):
+
+        income_data = (
+            Contribution.objects
+            .annotate(
+                month=ExtractMonth(
+                    "contribution_date"
+                )
+            )
+            .values("month")
+            .annotate(
+                total=Sum("amount")
+            )
+            .order_by("month")
+        )
+
+        expense_data = (
+            Expense.objects
+            .annotate(
+                month=ExtractMonth(
+                    "expense_date"
+                )
+            )
+            .values("month")
+            .annotate(
+                total=Sum("amount")
+            )
+            .order_by("month")
+        )
+
+        return Response({
+            "income": income_data,
+            "expenses": expense_data,
         })
