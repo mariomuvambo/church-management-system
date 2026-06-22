@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   Dimensions,
+  TouchableOpacity,
 } from "react-native";
 
 import { PieChart } from "react-native-chart-kit";
@@ -20,15 +21,29 @@ import {
   getFinancialReport,
 } from "../../services/reports";
 
+import {
+  generateFinancialPDF,
+} from "../../services/pdfReport";
+
+import {
+  getMonthlySummary,
+} from "../../services/monthlyReport";
+
+import {
+  BarChart,
+} from "react-native-chart-kit";
+
 const screenWidth =
   Dimensions.get("window").width;
 
 export default function FinancialReportScreen() {
 
-  const [loading, setLoading] =
-    useState(true);
+  const [loading, setLoading] = useState(true);
 
   const [report, setReport] =
+    useState<any>(null);
+
+  const [monthlyData, setMonthlyData] =
     useState<any>(null);
 
   const [month, setMonth] =
@@ -36,6 +51,7 @@ export default function FinancialReportScreen() {
 
   const [year, setYear] =
     useState(new Date().getFullYear());
+
 
   useEffect(() => {
     loadReport();
@@ -45,13 +61,17 @@ export default function FinancialReportScreen() {
 
     try {
 
-      const data =
+      const reportData =
         await getFinancialReport(
           month,
           year
         );
 
-      setReport(data);
+      const monthly =
+        await getMonthlySummary();
+
+      setReport(reportData);
+      setMonthlyData(monthly);
 
     } catch (error) {
 
@@ -82,6 +102,45 @@ export default function FinancialReportScreen() {
     "#0891b2",
   ];
 
+    const monthLabels = [
+    "Jan",
+    "Fev",
+    "Mar",
+    "Abr",
+    "Mai",
+    "Jun",
+    "Jul",
+    "Ago",
+    "Set",
+    "Out",
+    "Nov",
+    "Dez",
+  ];
+
+  const incomeMonths =
+    monthlyData?.income || [];
+
+  const expenseMonths =
+    monthlyData?.expenses || [];
+
+  const chartLabels =
+    incomeMonths.map(
+      (item: any) =>
+        monthLabels[item.month - 1]
+    );
+
+  const incomeValues =
+    incomeMonths.map(
+      (item: any) =>
+        Number(item.total)
+    );
+
+  const expenseValues =
+    expenseMonths.map(
+      (item: any) =>
+        Number(item.total)
+    );
+
   const chartData =
     report?.by_category?.map(
       (item: any, index: number) => ({
@@ -95,6 +154,9 @@ export default function FinancialReportScreen() {
         legendFontSize: 12,
       })
     ) || [];
+
+  
+   
 
   return (
 
@@ -133,15 +195,20 @@ export default function FinancialReportScreen() {
         <Picker.Item label="2027" value={2027} />
       </Picker>
 
-      <View
-        style={[
-          styles.card,
-          {
-            backgroundColor:
-              "#dcfce7",
-          },
-        ]}
-      >
+
+      <TouchableOpacity
+          style={styles.pdfButton}
+          onPress={() =>
+            generateFinancialPDF(report)
+          }
+        >
+          <Text style={styles.pdfButtonText}>
+            📄 Exportar PDF
+          </Text>
+        </TouchableOpacity>
+      
+
+      <View>
         <Text style={styles.label}>
           💰 Receita
         </Text>
@@ -192,6 +259,55 @@ export default function FinancialReportScreen() {
       <Text style={styles.section}>
         Despesas por Categoria
       </Text>
+
+      <Text style={styles.section}>
+          Últimas Despesas
+      </Text>
+
+      {report?.latest_expenses?.length > 0 ? (
+
+        report.latest_expenses.map(
+          (
+            item: any,
+            index: number
+          ) => (
+
+            <View
+              key={index}
+              style={styles.expenseCard}
+            >
+
+              <Text
+                style={{
+                  fontWeight: "bold",
+                }}
+              >
+                {item.description}
+              </Text>
+
+              <Text>
+                {item.expense_date}
+              </Text>
+
+              <Text
+                style={{
+                  color: "#dc2626",
+                }}
+              >
+                {item.amount} MT
+              </Text>
+
+            </View>
+          )
+        )
+
+      ) : (
+
+        <Text>
+          Nenhuma despesa encontrada.
+        </Text>
+
+      )}
 
       {chartData.length > 0 && (
 
@@ -253,6 +369,42 @@ export default function FinancialReportScreen() {
         </Text>
 
       )}
+
+      <Text style={styles.section}>
+  Evolução Mensal de Despesas
+</Text>
+
+  {monthlyData && expenseValues.length > 0 && (
+
+      <BarChart
+        data={{
+          labels: chartLabels,
+          datasets: [
+            {
+              data: expenseValues,
+            },
+          ],
+        }}
+        width={screenWidth - 30}
+        height={220}
+        yAxisLabel=""
+        fromZero
+        chartConfig={{
+          backgroundGradientFrom: "#fff",
+          backgroundGradientTo: "#fff",
+          decimalPlaces: 0,
+          color: (opacity = 1) =>
+            `rgba(220, 38, 38, ${opacity})`,
+          labelColor: (opacity = 1) =>
+            `rgba(0,0,0,${opacity})`,
+        }}
+        style={{
+          borderRadius: 16,
+          marginVertical: 10,
+        }}
+      />
+
+    )}
 
     </ScrollView>
   );
@@ -316,5 +468,25 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     borderRadius: 8,
   },
+  pdfButton: {
+  backgroundColor: "#dc2626",
+  padding: 12,
+  borderRadius: 8,
+  alignItems: "center",
+  marginBottom: 15,
+},
+
+pdfButtonText: {
+  color: "#fff",
+  fontWeight: "bold",
+},
+expenseCard: {
+  backgroundColor: "#fff",
+  padding: 15,
+  borderRadius: 10,
+  marginBottom: 8,
+  borderWidth: 1,
+  borderColor: "#eee",
+},
 
 });
