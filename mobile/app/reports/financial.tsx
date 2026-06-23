@@ -32,6 +32,7 @@ import {
 import {
   BarChart,
 } from "react-native-chart-kit";
+import { router } from "expo-router";
 
 const screenWidth =
   Dimensions.get("window").width;
@@ -184,27 +185,36 @@ export default function FinancialReportScreen() {
         <Picker.Item label="Novembro" value={11} />
         <Picker.Item label="Dezembro" value={12} />
       </Picker>
-
-      <Picker
+        <Picker
         selectedValue={year}
         onValueChange={setYear}
         style={styles.picker}
-      >
+        >
         <Picker.Item label="2025" value={2025} />
         <Picker.Item label="2026" value={2026} />
         <Picker.Item label="2027" value={2027} />
-      </Picker>
+        </Picker>
 
-
-      <TouchableOpacity
-          style={styles.pdfButton}
-          onPress={() =>
-            generateFinancialPDF(report)
-          }
+        <TouchableOpacity
+        style={styles.goalButton}
+        onPress={() =>
+          router.push("/finance/goals")
+        }
         >
-          <Text style={styles.pdfButtonText}>
-            📄 Exportar PDF
-          </Text>
+        <Text style={styles.goalButtonText}>
+          🎯 Metas Financeiras
+        </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+        style={styles.pdfButton}
+        onPress={() =>
+          generateFinancialPDF(report)
+        }
+        >
+        <Text style={styles.pdfButtonText}>
+          📄 Exportar PDF
+        </Text>
         </TouchableOpacity>
       
 
@@ -255,6 +265,7 @@ export default function FinancialReportScreen() {
           {report?.balance ?? 0} MT
         </Text>
       </View>
+      
 
       <Text style={styles.section}>
         Despesas por Categoria
@@ -488,5 +499,16 @@ expenseCard: {
   borderWidth: 1,
   borderColor: "#eee",
 },
+goalButton: {
+  backgroundColor: "#16a34a",
+  padding: 12,
+  borderRadius: 8,
+  alignItems: "center",
+  marginBottom: 10,
+},
 
+goalButtonText: {
+  color: "#fff",
+  fontWeight: "bold",
+},
 });

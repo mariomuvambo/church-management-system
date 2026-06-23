@@ -100,6 +100,8 @@ export default function FinanceScreen() {
             <Text>{stats.balance} MT</Text>
             </View>
 
+            
+
         </View>
     )}
     
