@@ -10,12 +10,14 @@ from django.db.models.functions import ExtractMonth
 
 from .models import (
     ExpenseCategory,
-    Expense
+    Expense,
+    FinancialGoal
 )
 
 from .serializers import (
     ExpenseCategorySerializer,
-    ExpenseSerializer
+    ExpenseSerializer,
+    FinancialGoalSerializer
 )
 
 
@@ -172,3 +174,16 @@ class ExpenseViewSet(
             "income": income_data,
             "expenses": expense_data,
         })
+
+
+class FinancialGoalViewSet(
+    viewsets.ModelViewSet
+):
+
+    queryset = FinancialGoal.objects.all()
+
+    serializer_class = FinancialGoalSerializer
+
+    permission_classes = [
+        IsAuthenticated
+    ]

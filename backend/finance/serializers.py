@@ -2,7 +2,8 @@ from rest_framework import serializers
 
 from .models import (
     ExpenseCategory,
-    Expense
+    Expense,
+    FinancialGoal
 )
 
 
@@ -29,4 +30,30 @@ class ExpenseSerializer(
         fields = "__all__"
         read_only_fields = (
             "created_by",
+        )
+
+
+class FinancialGoalSerializer(
+    serializers.ModelSerializer
+):
+
+    progress = serializers.SerializerMethodField()
+
+    class Meta:
+        model = FinancialGoal
+        fields = "__all__"
+
+    def get_progress(
+        self,
+        obj
+    ):
+        if obj.target_amount == 0:
+            return 0
+
+        return round(
+            (
+                obj.current_amount /
+                obj.target_amount
+            ) * 100,
+            2
         )

@@ -2,7 +2,10 @@ from rest_framework.routers import DefaultRouter
 
 from .views import (
     ExpenseCategoryViewSet,
-    ExpenseViewSet
+    ExpenseViewSet,
+    FinancialGoalViewSet
+    
+
 )
 
 router = DefaultRouter()
@@ -16,5 +19,11 @@ router.register(
     "expenses",
     ExpenseViewSet
 )
+
+router.register(
+    "goals",
+    FinancialGoalViewSet
+)
+
 
 urlpatterns = router.urls
