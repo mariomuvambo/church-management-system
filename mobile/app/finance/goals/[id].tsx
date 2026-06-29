@@ -4,6 +4,8 @@ import {
   StyleSheet,
   ActivityIndicator,
   TouchableOpacity,
+  FlatList,
+
 } from "react-native";
 
 import {
@@ -140,6 +142,45 @@ export default function GoalDetailsScreen() {
         {progress.toFixed(1)}%
       </Text>
 
+      <Text style={styles.section}>
+        Contribuições
+      </Text>
+
+      {goal?.contributions?.length > 0 ? (
+
+        <FlatList
+          data={goal.contributions}
+          scrollEnabled={false}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={({ item }) => (
+
+            <View style={styles.contributionCard}>
+
+              <Text style={styles.contributor}>
+                {item.contributor_name || "Anónimo"}
+              </Text>
+
+              <Text style={styles.amount}>
+                {item.amount} MT
+              </Text>
+
+              <Text style={styles.date}>
+                {item.contribution_date}
+              </Text>
+
+            </View>
+
+          )}
+        />
+
+      ) : (
+
+        <Text style={{ color: "#777" }}>
+          Ainda não existem contribuições.
+        </Text>
+
+      )}
+
       <TouchableOpacity
         style={styles.button}
         onPress={() =>
@@ -231,5 +272,29 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     fontSize: 16,
   },
+  contributionCard: {
+  backgroundColor: "#fff",
+  padding: 15,
+  borderRadius: 10,
+  marginBottom: 10,
+  borderWidth: 1,
+  borderColor: "#eee",
+},
+
+contributor: {
+  fontSize: 16,
+  fontWeight: "bold",
+},
+
+amount: {
+  color: "#16a34a",
+  marginTop: 4,
+  fontWeight: "600",
+},
+
+date: {
+  color: "#777",
+  marginTop: 4,
+},
 
 });
