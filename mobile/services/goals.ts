@@ -10,6 +10,17 @@ export const getGoals = async () => {
   return response.data;
 };
 
+export const getGoalById = async (
+  id: number
+  ) => {
+    const response = await api.get(
+      `/finance/goals/${id}/`
+    );
+
+    return response.data;
+};
+
+
 export const createGoal = async (
   data: any
 ) => {

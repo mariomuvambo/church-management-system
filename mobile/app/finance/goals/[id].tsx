@@ -1,0 +1,235 @@
+import {
+  View,
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+  TouchableOpacity,
+} from "react-native";
+
+import {
+  useEffect,
+  useState,
+} from "react";
+
+import {
+  useLocalSearchParams,
+  router,
+} from "expo-router";
+
+import {
+  getGoalById,
+} from "../../../services/goals";
+
+export default function GoalDetailsScreen() {
+
+  const { id } =
+    useLocalSearchParams();
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [goal, setGoal] =
+    useState<any>(null);
+
+  useEffect(() => {
+
+    if (id) {
+      loadGoal();
+    }
+
+  }, [id]);
+
+  const loadGoal = async () => {
+
+    try {
+
+      const data =
+        await getGoalById(
+          Number(id)
+        );
+
+      setGoal(data);
+
+    } catch (error) {
+
+      console.log(error);
+
+    } finally {
+
+      setLoading(false);
+
+    }
+  };
+
+  if (loading) {
+
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
+
+  if (!goal) {
+
+    return (
+      <View style={styles.center}>
+        <Text>
+          Meta não encontrada
+        </Text>
+      </View>
+    );
+  }
+
+  const progress =
+    Number(goal.progress || 0);
+
+  return (
+
+    <View style={styles.container}>
+
+      <Text style={styles.title}>
+        {goal.title}
+      </Text>
+
+      <View style={styles.card}>
+
+        <Text style={styles.label}>
+          Valor Alvo
+        </Text>
+
+        <Text style={styles.value}>
+          {goal.target_amount} MT
+        </Text>
+
+      </View>
+
+      <View style={styles.card}>
+
+        <Text style={styles.label}>
+          Valor Atual
+        </Text>
+
+        <Text style={styles.value}>
+          {goal.current_amount} MT
+        </Text>
+
+      </View>
+
+      <Text style={styles.label}>
+        Progresso
+      </Text>
+
+      <View style={styles.progressContainer}>
+
+        <View
+          style={[
+            styles.progressBar,
+            {
+              width: `${Math.min(
+                progress,
+                100
+              )}%`,
+            },
+          ]}
+        />
+
+      </View>
+
+      <Text style={styles.progressText}>
+        {progress.toFixed(1)}%
+      </Text>
+
+      <TouchableOpacity
+        style={styles.button}
+        onPress={() =>
+          router.push(
+            `/finance/goals/${id}/contribute`
+          )
+        }
+      >
+
+        <Text style={styles.buttonText}>
+          + Registrar Contribuição
+        </Text>
+
+      </TouchableOpacity>
+
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+
+  container: {
+    flex: 1,
+    padding: 20,
+    backgroundColor: "#f8fafc",
+  },
+
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  title: {
+    fontSize: 24,
+    fontWeight: "bold",
+    marginBottom: 20,
+  },
+
+  card: {
+    backgroundColor: "#fff",
+    padding: 15,
+    borderRadius: 10,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
+  },
+
+  label: {
+    color: "#6b7280",
+    marginBottom: 5,
+  },
+
+  value: {
+    fontSize: 20,
+    fontWeight: "bold",
+  },
+
+  progressContainer: {
+    height: 20,
+    backgroundColor: "#e5e7eb",
+    borderRadius: 10,
+    overflow: "hidden",
+    marginTop: 10,
+  },
+
+  progressBar: {
+    height: "100%",
+    backgroundColor: "#16a34a",
+  },
+
+  progressText: {
+    marginTop: 8,
+    textAlign: "center",
+    fontWeight: "bold",
+    fontSize: 16,
+  },
+
+  button: {
+    marginTop: 25,
+    backgroundColor: "#2563eb",
+    padding: 14,
+    borderRadius: 10,
+    alignItems: "center",
+  },
+
+  buttonText: {
+    color: "#fff",
+    fontWeight: "bold",
+    fontSize: 16,
+  },
+
+});
