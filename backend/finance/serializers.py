@@ -6,6 +6,11 @@ from .models import (
     FinancialGoal
 )
 
+from .models import (
+    FinancialGoal,
+    GoalContribution
+)
+
 
 class ExpenseCategorySerializer(
     serializers.ModelSerializer
@@ -57,3 +62,11 @@ class FinancialGoalSerializer(
             ) * 100,
             2
         )
+    
+class GoalContributionSerializer(
+    serializers.ModelSerializer
+):
+
+    class Meta:
+        model = GoalContribution
+        fields = "__all__"

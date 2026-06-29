@@ -3,7 +3,8 @@ from rest_framework.routers import DefaultRouter
 from .views import (
     ExpenseCategoryViewSet,
     ExpenseViewSet,
-    FinancialGoalViewSet
+    FinancialGoalViewSet,
+    GoalContributionViewSet,
     
 
 )
@@ -23,6 +24,11 @@ router.register(
 router.register(
     "goals",
     FinancialGoalViewSet
+)
+
+router.register(
+    "goal-contributions",
+    GoalContributionViewSet
 )
 
 

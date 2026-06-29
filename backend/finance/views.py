@@ -17,7 +17,13 @@ from .models import (
 from .serializers import (
     ExpenseCategorySerializer,
     ExpenseSerializer,
-    FinancialGoalSerializer
+    FinancialGoalSerializer,
+    GoalContributionSerializer,
+)
+
+from .models import (
+    FinancialGoal,
+    GoalContribution
 )
 
 
@@ -187,3 +193,33 @@ class FinancialGoalViewSet(
     permission_classes = [
         IsAuthenticated
     ]
+
+
+class GoalContributionViewSet(
+    viewsets.ModelViewSet
+):
+
+    queryset = GoalContribution.objects.all()
+
+    serializer_class = (
+        GoalContributionSerializer
+    )
+
+    permission_classes = [
+        IsAuthenticated
+    ]
+
+    def perform_create(
+        self,
+        serializer
+    ):
+
+        contribution = serializer.save()
+
+        goal = contribution.goal
+
+        goal.current_amount += (
+            contribution.amount
+        )
+
+        goal.save()

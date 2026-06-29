@@ -98,3 +98,28 @@ class FinancialGoal(models.Model):
 
     def __str__(self):
         return self.title
+
+class GoalContribution(models.Model):
+
+    goal = models.ForeignKey(
+        FinancialGoal,
+        on_delete=models.CASCADE,
+        related_name="contributions"
+    )
+
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
+
+    contributor_name = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    contribution_date = models.DateField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return f"{self.goal.title} - {self.amount}"
