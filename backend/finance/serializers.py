@@ -3,13 +3,10 @@ from rest_framework import serializers
 from .models import (
     ExpenseCategory,
     Expense,
-    FinancialGoal
-)
-
-from .models import (
     FinancialGoal,
     GoalContribution
 )
+
 
 
 class ExpenseCategorySerializer(
@@ -38,35 +35,32 @@ class ExpenseSerializer(
         )
 
 
-class FinancialGoalSerializer(
-    serializers.ModelSerializer
-):
+class GoalContributionSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = GoalContribution
+        fields = "__all__"
+
+
+class FinancialGoalSerializer(serializers.ModelSerializer):
 
     progress = serializers.SerializerMethodField()
+
+    contributions = GoalContributionSerializer(
+        many=True,
+        read_only=True
+    )
 
     class Meta:
         model = FinancialGoal
         fields = "__all__"
 
-    def get_progress(
-        self,
-        obj
-    ):
+    def get_progress(self, obj):
+
         if obj.target_amount == 0:
             return 0
 
         return round(
-            (
-                obj.current_amount /
-                obj.target_amount
-            ) * 100,
+            (obj.current_amount / obj.target_amount) * 100,
             2
         )
-    
-class GoalContributionSerializer(
-    serializers.ModelSerializer
-):
-
-    class Meta:
-        model = GoalContribution
-        fields = "__all__"

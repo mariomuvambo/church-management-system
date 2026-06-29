@@ -11,7 +11,8 @@ from django.db.models.functions import ExtractMonth
 from .models import (
     ExpenseCategory,
     Expense,
-    FinancialGoal
+    FinancialGoal,
+    GoalContribution
 )
 
 from .serializers import (
@@ -21,10 +22,6 @@ from .serializers import (
     GoalContributionSerializer,
 )
 
-from .models import (
-    FinancialGoal,
-    GoalContribution
-)
 
 
 class ExpenseCategoryViewSet(
@@ -182,18 +179,6 @@ class ExpenseViewSet(
         })
 
 
-class FinancialGoalViewSet(
-    viewsets.ModelViewSet
-):
-
-    queryset = FinancialGoal.objects.all()
-
-    serializer_class = FinancialGoalSerializer
-
-    permission_classes = [
-        IsAuthenticated
-    ]
-
 
 class GoalContributionViewSet(
     viewsets.ModelViewSet
@@ -223,3 +208,63 @@ class GoalContributionViewSet(
         )
 
         goal.save()
+
+class FinancialGoalViewSet(
+    viewsets.ModelViewSet
+):
+
+    queryset = FinancialGoal.objects.all()
+
+    serializer_class = FinancialGoalSerializer
+
+    permission_classes = [
+        IsAuthenticated
+    ]
+
+    @action(
+        detail=True,
+        methods=["get"]
+    )
+    def contributions(self, request, pk=None):
+
+        goal = self.get_object()
+
+        serializer = GoalContributionSerializer(
+            goal.contributions.all().order_by(
+                "-contribution_date"
+            ),
+            many=True
+        )
+
+        return Response(serializer.data)
+    
+
+    @contributions.mapping.post
+    def add_contribution(
+        self,
+        request,
+        pk=None
+    ):
+
+        goal = self.get_object()
+
+        serializer = GoalContributionSerializer(
+            data=request.data
+        )
+
+        serializer.is_valid(
+            raise_exception=True
+        )
+
+        contribution = serializer.save(
+            goal=goal
+        )
+
+        goal.current_amount += contribution.amount
+        goal.save()
+
+        return Response(
+            GoalContributionSerializer(
+                contribution
+            ).data
+        )
