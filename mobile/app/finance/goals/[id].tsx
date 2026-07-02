@@ -5,6 +5,8 @@ import {
   ActivityIndicator,
   TouchableOpacity,
   FlatList,
+  Alert,
+
 
 } from "react-native";
 
@@ -20,6 +22,7 @@ import {
 
 import {
   getGoalById,
+  deleteGoal,
 } from "../../../services/goals";
 
 export default function GoalDetailsScreen() {
@@ -82,6 +85,52 @@ export default function GoalDetailsScreen() {
       </View>
     );
   }
+
+  const removeGoal = () => {
+
+  Alert.alert(
+    "Eliminar Meta",
+    "Tem certeza que deseja eliminar esta meta?",
+
+    [
+      {
+        text: "Cancelar",
+        style: "cancel",
+      },
+
+      {
+
+        text: "Eliminar",
+
+        style: "destructive",
+
+        onPress: async () => {
+
+          try {
+
+            await deleteGoal(
+              Number(id)
+            );
+
+            router.replace(
+              "/finance/goals"
+            );
+
+          } catch (error) {
+
+            console.log(error);
+
+          }
+
+        },
+
+      },
+
+    ]
+
+  );
+
+};
 
   const progress =
     Number(goal.progress || 0);
@@ -216,6 +265,23 @@ export default function GoalDetailsScreen() {
 
         <Text style={styles.buttonText}>
           + Registrar Contribuição
+        </Text>
+
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[
+          styles.button,
+          {
+            backgroundColor: "#dc2626",
+            marginTop: 10,
+          },
+        ]}
+        onPress={removeGoal}
+      >
+
+        <Text style={styles.buttonText}>
+          🗑 Eliminar Meta
         </Text>
 
       </TouchableOpacity>
