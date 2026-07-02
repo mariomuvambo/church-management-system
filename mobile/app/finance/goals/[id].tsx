@@ -142,7 +142,7 @@ export default function GoalDetailsScreen() {
         {progress.toFixed(1)}%
       </Text>
 
-      <Text style={styles.section}>
+      <Text style={styles.contributor}>
         Contribuições
       </Text>
 
@@ -182,6 +182,29 @@ export default function GoalDetailsScreen() {
       )}
 
       <TouchableOpacity
+          style={[
+            styles.button,
+            {
+              backgroundColor:"#ca8a04",
+              marginBottom:10,
+            }
+          ]}
+          onPress={() =>
+            router.push(
+              `/finance/goals/edit/${id}`
+            )
+          }
+        >
+
+          <Text style={styles.buttonText}>
+            ✏ Editar Meta
+          </Text>
+
+        </TouchableOpacity>
+
+      
+
+      <TouchableOpacity
         style={styles.button}
         onPress={() =>
           router.push(
@@ -189,6 +212,7 @@ export default function GoalDetailsScreen() {
           )
         }
       >
+
 
         <Text style={styles.buttonText}>
           + Registrar Contribuição
