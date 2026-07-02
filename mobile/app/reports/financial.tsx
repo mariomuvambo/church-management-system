@@ -18,6 +18,10 @@ import {
 import { Picker } from "@react-native-picker/picker";
 
 import {
+  getGoals,
+} from "../../services/goals";
+
+import {
   getFinancialReport,
 } from "../../services/reports";
 
@@ -34,12 +38,20 @@ import {
 } from "react-native-chart-kit";
 import { router } from "expo-router";
 
+
+
 const screenWidth =
   Dimensions.get("window").width;
 
 export default function FinancialReportScreen() {
 
+
+
   const [loading, setLoading] = useState(true);
+
+
+  const [goals, setGoals] =
+  useState<any[]>([]);
 
   const [report, setReport] =
     useState<any>(null);
@@ -62,17 +74,23 @@ export default function FinancialReportScreen() {
 
     try {
 
-      const reportData =
-        await getFinancialReport(
-          month,
-          year
-        );
+     const reportData =
+      await getFinancialReport(
+        month,
+        year
+      );
 
       const monthly =
-        await getMonthlySummary();
+      await getMonthlySummary();
+
+      const goalsData =
+      await getGoals();
 
       setReport(reportData);
+
       setMonthlyData(monthly);
+
+      setGoals(goalsData);
 
     } catch (error) {
 
@@ -265,6 +283,86 @@ export default function FinancialReportScreen() {
           {report?.balance ?? 0} MT
         </Text>
       </View>
+
+      <Text style={styles.section}>
+        Metas Financeiras
+      </Text>
+
+      {
+        goals.length > 0 ? (
+
+          goals
+            .filter(
+              goal => goal.active
+            )
+            .map(goal => (
+
+              <View
+                key={goal.id}
+                style={styles.goalCard}
+              >
+
+                <Text
+                  style={styles.goalTitle}
+                >
+
+                  {goal.title}
+
+                </Text>
+
+                <View
+                  style={styles.goalBarContainer}
+                >
+
+                  <View
+                    style={[
+                      styles.goalBar,
+                      {
+                        width: `${goal.progress}%`
+                      }
+                    ]}
+                  />
+
+                </View>
+
+                <Text
+                  style={styles.goalText}
+                >
+
+                  {goal.current_amount}
+                  {" / "}
+                  {goal.target_amount}
+                  MT
+
+                </Text>
+
+                <Text
+                  style={styles.goalPercent}
+                >
+
+                  {goal.progress}%
+
+                </Text>
+
+              </View>
+
+            ))
+
+        )
+
+          :
+
+          (
+
+            <Text>
+
+              Nenhuma meta ativa.
+
+            </Text>
+
+          )
+      }
+
       
 
       <Text style={styles.section}>
@@ -510,5 +608,69 @@ goalButton: {
 goalButtonText: {
   color: "#fff",
   fontWeight: "bold",
+},
+
+goalCard:{
+
+backgroundColor:"#fff",
+
+padding:15,
+
+marginBottom:12,
+
+borderRadius:10,
+
+borderWidth:1,
+
+borderColor:"#eee",
+
+},
+
+goalTitle:{
+
+fontWeight:"bold",
+
+fontSize:16,
+
+marginBottom:8,
+
+},
+
+goalBarContainer:{
+
+height:12,
+
+backgroundColor:"#e5e7eb",
+
+borderRadius:6,
+
+overflow:"hidden",
+
+marginBottom:8,
+
+},
+
+goalBar:{
+
+height:"100%",
+
+backgroundColor:"#16a34a",
+
+},
+
+goalText:{
+
+color:"#555",
+
+},
+
+goalPercent:{
+
+marginTop:4,
+
+fontWeight:"bold",
+
+color:"#16a34a",
+
 },
 });
