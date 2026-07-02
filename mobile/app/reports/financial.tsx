@@ -291,60 +291,63 @@ export default function FinancialReportScreen() {
       {
         goals.length > 0 ? (
 
-          goals
-            .filter(
-              goal => goal.active
-            )
+        goals
+            .filter(goal => goal.active)
             .map(goal => (
 
-              <View
-                key={goal.id}
-                style={styles.goalCard}
-              >
+            <TouchableOpacity
 
-                <Text
-                  style={styles.goalTitle}
-                >
+              key={goal.id}
 
-                  {goal.title}
+              style={styles.goalCard}
 
-                </Text>
+              onPress={() =>
+                router.push(
+                  `/finance/goals/${goal.id}`
+                )
+              }
+
+            >
+
+              <Text style={styles.goalTitle}>
+                {goal.title}
+              </Text>
+
+              <View style={styles.goalBarContainer}>
 
                 <View
-                  style={styles.goalBarContainer}
-                >
-
-                  <View
-                    style={[
-                      styles.goalBar,
-                      {
-                        width: `${goal.progress}%`
-                      }
-                    ]}
-                  />
-
-                </View>
-
-                <Text
-                  style={styles.goalText}
-                >
-
-                  {goal.current_amount}
-                  {" / "}
-                  {goal.target_amount}
-                  MT
-
-                </Text>
-
-                <Text
-                  style={styles.goalPercent}
-                >
-
-                  {goal.progress}%
-
-                </Text>
+                  style={[
+                    styles.goalBar,
+                    {
+                      width: `${goal.progress}%`,
+                    },
+                  ]}
+                />
 
               </View>
+
+              <Text style={styles.goalText}>
+                {goal.current_amount}
+                {" / "}
+                {goal.target_amount}
+                MT
+              </Text>
+
+              <Text style={styles.goalPercent}>
+                {goal.progress}%
+              </Text>
+
+              <Text
+                  style={{
+                    color: "#2563eb",
+                    marginTop: 8,
+                    fontWeight: "600",
+                  }}
+                >
+                  Ver detalhes →
+                </Text>
+
+            </TouchableOpacity>
 
             ))
 
@@ -673,4 +676,5 @@ fontWeight:"bold",
 color:"#16a34a",
 
 },
+
 });
