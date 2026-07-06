@@ -31,6 +31,8 @@ export default function DashboardScreen() {
     loadDashboard();
   }, []);
 
+
+
   const loadDashboard = async () => {
 
     try {
@@ -130,6 +132,9 @@ export default function DashboardScreen() {
         <Text>📅 Eventos</Text>
         <Text>{dashboard.events}</Text>
       </View>
+      
+
+      
 
       <View
         style={{
@@ -183,6 +188,89 @@ export default function DashboardScreen() {
           {dashboard.balance} MT
         </Text>
       </View>
+
+      <View
+  style={{
+    marginTop: 20,
+    marginBottom: 10,
+  }}
+>
+  <Text
+    style={{
+      fontSize: 18,
+      fontWeight: "bold",
+      marginBottom: 10,
+    }}
+  >
+    🎯 Metas Financeiras
+  </Text>
+
+  {dashboard?.goals?.length > 0 ? (
+    dashboard.goals.map((goal: any) => (
+      <TouchableOpacity
+        key={goal.id}
+        style={{
+          backgroundColor: "#fff",
+          padding: 15,
+          borderRadius: 10,
+          marginBottom: 10,
+        }}
+        onPress={() =>
+          router.push(
+            `/finance/goals/${goal.id}`
+          )
+        }
+      >
+        <Text
+          style={{
+            fontWeight: "bold",
+            fontSize: 16,
+          }}
+        >
+          {goal.title}
+        </Text>
+
+        <Text>
+          {goal.current_amount} /{" "}
+          {goal.target_amount} MT
+        </Text>
+
+        {/* Progress bar */}
+        <View
+          style={{
+            height: 10,
+            backgroundColor: "#e5e7eb",
+            borderRadius: 5,
+            marginTop: 8,
+            overflow: "hidden",
+          }}
+        >
+          <View
+            style={{
+              height: "100%",
+              width: `${goal.progress}%`,
+              backgroundColor: "#16a34a",
+            }}
+          />
+        </View>
+
+        <Text
+          style={{
+            marginTop: 5,
+            fontSize: 12,
+            color: "#555",
+          }}
+        >
+          {goal.progress}% concluído
+        </Text>
+      </TouchableOpacity>
+    ))
+  ) : (
+    <Text style={{ color: "#666" }}>
+      Nenhuma meta financeira ativa.
+    </Text>
+  )}
+</View>
 
       <TouchableOpacity
         style={{
