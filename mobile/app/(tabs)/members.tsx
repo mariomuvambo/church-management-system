@@ -5,6 +5,7 @@ import {
   TextInput,
   ActivityIndicator,
   TouchableOpacity,
+  StyleSheet,
 } from "react-native";
 
 import { useEffect, useState } from "react";
@@ -14,6 +15,10 @@ import {
   getMembers,
   searchMembers,
 } from "../../services/members";
+
+import AppHeader from "../../components/AppHeader";
+import { SafeAreaView } from "react-native-safe-area-context";
+
 
 /**
  * Tipagem simples (melhora MUITO o projeto)
@@ -76,60 +81,105 @@ export default function MembersScreen() {
   /**
    * Render de cada item
    */
-  const renderItem = ({ item }: { item: Member }) => (
+
+  const renderItem = ({
+    item,
+  }: {
+    item: Member;
+  }) => (
+
     <TouchableOpacity
+
+      style={styles.card}
+
       onPress={() =>
         router.push(`/members/${item.id}`)
       }
-      style={{
-        padding: 15,
-        borderWidth: 1,
-        borderColor: "#ddd",
-        marginBottom: 10,
-        borderRadius: 10,
-        backgroundColor: "#fff",
-      }}
+
     >
-      <Text style={{ fontWeight: "bold", fontSize: 16 }}>
-        {item.first_name} {item.last_name}
-      </Text>
 
-      <Text style={{ color: "#555", marginTop: 4 }}>
-        Código: {item.member_code}
-      </Text>
+      <View style={styles.row}>
 
-      <Text style={{ color: "#555" }}>
-        {item.phone}
-      </Text>
+        <View style={{ flex: 1, justifyContent: "center" }}>
+
+          <Text style={styles.name}>
+            {item.first_name} {item.last_name}
+          </Text>
+
+          <Text style={styles.codeTitle}>
+            Código
+          </Text>
+
+          <Text style={styles.code}>
+            {item.member_code}
+          </Text>
+
+          <View
+            style={styles.phoneRow}
+          >
+
+            <Text style={styles.phoneIcon}>
+              📞
+            </Text>
+
+            <Text style={styles.phone}>
+              {item.phone}
+            </Text>
+
+          </View>
+
+        </View>
+
+        <Text style={styles.arrow}>
+          ›
+        </Text>
+
+      </View>
+
     </TouchableOpacity>
+
   );
 
   /**
    * Loading state
    */
   if (loading) {
+
     return (
-      <View style={{ flex: 1, justifyContent: "center" }}>
-        <ActivityIndicator size="large" />
-      </View>
+
+      <SafeAreaView
+        style={styles.loading}
+      >
+
+        <ActivityIndicator
+          size="large"
+          color="#2563eb"
+        />
+
+      </SafeAreaView>
+
     );
+
   }
 
   return (
-    <View style={{ flex: 1, padding: 15 }}>
+    <SafeAreaView
+      style={styles.container}
+    >
+
+      <AppHeader
+        title="Membros"
+        subtitle="Gestão dos fiéis"
+        icon="people"
+      />
 
       {/* SEARCH */}
       <TextInput
         placeholder="Pesquisar membro..."
+        placeholderTextColor="#94a3b8"
         value={search}
         onChangeText={handleSearch}
-        style={{
-          borderWidth: 1,
-          borderColor: "#ccc",
-          padding: 10,
-          marginBottom: 15,
-          borderRadius: 8,
-        }}
+        style={styles.search}
       />
 
       {/* LISTA */}
@@ -138,8 +188,149 @@ export default function MembersScreen() {
         keyExtractor={(item) => item.id.toString()}
         renderItem={renderItem}
         showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          paddingBottom: 30,
+        }}
       />
 
-    </View>
+    </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+
+  container: {
+
+    flex: 1,
+
+    paddingHorizontal: 20,
+
+    backgroundColor: "#f4f7fb",
+
+  },
+
+  search: {
+
+    backgroundColor: "#fff",
+
+    borderRadius: 15,
+
+    paddingHorizontal: 18,
+
+    paddingVertical: 14,
+
+    marginBottom: 20,
+
+    fontSize: 16,
+
+    elevation: 2,
+
+  },
+
+  card: {
+
+    backgroundColor: "#fff",
+
+    padding: 18,
+
+    borderRadius: 18,
+
+    marginBottom: 15,
+
+    elevation: 3,
+
+    shadowColor: "#000",
+
+    shadowOpacity: 0.08,
+
+    shadowRadius: 8,
+
+  },
+
+ row:{
+
+flexDirection:"row",
+
+justifyContent:"space-between",
+
+alignItems:"center",
+
+},
+
+  name: {
+
+    fontSize: 17,
+
+    fontWeight: "bold",
+
+    color: "#1e293b",
+
+  },
+
+  codeTitle: {
+
+    marginTop: 10,
+
+    fontSize: 13,
+
+    color: "#94a3b8",
+
+  },
+
+  code: {
+
+    marginTop: 3,
+
+    fontSize: 15,
+
+    color: "#475569",
+
+  },
+
+  phoneRow: {
+
+    flexDirection: "row",
+
+    marginTop: 12,
+
+    alignItems: "center",
+
+  },
+
+  phoneIcon: {
+
+    fontSize: 15,
+
+    marginRight: 8,
+
+  },
+
+  phone: {
+
+    fontSize: 15,
+
+    color: "#64748b",
+
+  },
+
+  arrow: {
+
+    fontSize: 30,
+
+    color: "#94a3b8",
+
+  },
+
+  loading: {
+
+    flex: 1,
+
+    justifyContent: "center",
+
+    alignItems: "center",
+
+    backgroundColor: "#f4f7fb",
+
+  },
+
+});

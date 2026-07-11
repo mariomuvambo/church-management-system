@@ -1,302 +1,220 @@
 import {
+
   View,
-  Text,
-  ActivityIndicator,
   ScrollView,
-  TouchableOpacity,
+  ActivityIndicator,
+  Animated,
+  Text,
+  TouchableOpacity
+
 } from "react-native";
 
 import {
+
   useEffect,
-  useState,
+  useRef,
+  useState
+
 } from "react";
 
-import {
-  getDashboard,
-} from "../../services/dashboard";
+import { SafeAreaView } from "react-native-safe-area-context";
 
+import AppHeader from "../../components/AppHeader";
+import DashboardCard from "../../components/DashboardCard";
+import GoalCard from "../../components/GoalCard";
+import BalanceCard from "../../components/BalanceCard";
+
+import { getDashboard } from "../../services/dashboard";
 import { router } from "expo-router";
 
+export default function Dashboard() {
 
+  const [dashboard, setDashboard] = useState<any>(null);
 
-export default function DashboardScreen() {
+  const [loading, setLoading] = useState(true);
 
-  const [dashboard, setDashboard] =
-    useState<any>(null);
+  const fade = useRef(new Animated.Value(0)).current;
 
-  const [loading, setLoading] =
-    useState(true);
+  const translate = useRef(new Animated.Value(30)).current;
 
   useEffect(() => {
+
     loadDashboard();
+
   }, []);
-
-
 
   const loadDashboard = async () => {
 
-    try {
+    const data = await getDashboard();
 
-      const data =
-        await getDashboard();
+    setDashboard(data);
 
-      setDashboard(data);
+    setLoading(false);
 
-    } catch (error) {
+    Animated.parallel([
 
-      console.log(error);
+      Animated.timing(fade, {
+        toValue: 1,
+        duration: 700,
+        useNativeDriver: true,
+      }),
 
-    } finally {
+      Animated.timing(translate, {
+        toValue: 0,
+        duration: 700,
+        useNativeDriver: true,
+      })
 
-      setLoading(false);
-    }
+    ]).start();
+
   };
 
   if (loading) {
 
     return (
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
+
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+
         <ActivityIndicator size="large" />
+
       </View>
+
     );
+
   }
 
   return (
-    <ScrollView
-      style={{
-        flex: 1,
-        padding: 20,
-      }}
-    >
 
-      <Text
-        style={{
-          fontSize: 24,
-          fontWeight: "bold",
-          marginBottom: 20,
+    <SafeAreaView style={{ flex: 1 }}>
+
+      <Animated.ScrollView
+
+        contentContainerStyle={{
+          padding: 20,
+          paddingBottom: 40,
         }}
-      >
-        Dashboard Paroquial
-      </Text>
 
-      <View
         style={{
-          backgroundColor: "#fff",
-          padding: 15,
-          marginBottom: 10,
-          borderRadius: 10,
+
+          opacity: fade,
+
+          transform: [
+
+            {
+              translateY: translate
+            }
+
+          ]
+
         }}
+
       >
-        <Text>👥 Membros</Text>
-        <Text>{dashboard.members}</Text>
-      </View>
 
-      <View
-        style={{
-          backgroundColor: "#fff",
-          padding: 15,
-          marginBottom: 10,
-          borderRadius: 10,
-        }}
-      >
-        <Text>🏠 Famílias</Text>
-        <Text>{dashboard.families}</Text>
-      </View>
+        <AppHeader
+          title="Dashboard"
+          subtitle="Gestão Paroquial"
+          icon="grid"
+        />
 
-      <View
-        style={{
-          backgroundColor: "#fff",
-          padding: 15,
-          marginBottom: 10,
-          borderRadius: 10,
-        }}
-      >
-        <Text>⛪ Sacramentos</Text>
-        <Text>{dashboard.sacraments}</Text>
-      </View>
-
-      <View
-        style={{
-          backgroundColor: "#fff",
-          padding: 15,
-          marginBottom: 10,
-          borderRadius: 10,
-        }}
-      >
-        <Text>📅 Eventos</Text>
-        <Text>{dashboard.events}</Text>
-      </View>
-      
-
-      
-
-      <View
-        style={{
-          backgroundColor: "#fff",
-          padding: 15,
-          marginBottom: 10,
-          borderRadius: 10,
-        }}
-      >
-        <Text>👨‍👩‍👧‍👦 Grupos</Text>
-        <Text>{dashboard.groups}</Text>
-      </View>
-
-      <View
-        style={{
-          backgroundColor: "#fff",
-          padding: 15,
-          marginBottom: 10,
-          borderRadius: 10,
-        }}
-      >
-        <Text>💰 Contribuições</Text>
-        <Text>{dashboard.contributions} MT</Text>
-      </View>
-
-      <View
-        style={{
-          backgroundColor: "#fff",
-          padding: 15,
-          marginBottom: 10,
-          borderRadius: 10,
-        }}
-      >
-        <Text>💸 Despesas</Text>
-        <Text>{dashboard.expenses} MT</Text>
-      </View>
-
-      <View
-        style={{
-          backgroundColor:
-            dashboard.balance >= 0
-              ? "#d4edda"
-              : "#f8d7da",
-          padding: 15,
-          borderRadius: 10,
-        }}
-      >
-        <Text>📈 Saldo</Text>
-
-        <Text>
-          {dashboard.balance} MT
-        </Text>
-      </View>
-
-      <View
-  style={{
-    marginTop: 20,
-    marginBottom: 10,
-  }}
->
-  <Text
-    style={{
-      fontSize: 18,
-      fontWeight: "bold",
-      marginBottom: 10,
-    }}
-  >
-    🎯 Metas Financeiras
-  </Text>
-
-  {dashboard?.goals?.length > 0 ? (
-    dashboard.goals.map((goal: any) => (
-      <TouchableOpacity
-        key={goal.id}
-        style={{
-          backgroundColor: "#fff",
-          padding: 15,
-          borderRadius: 10,
-          marginBottom: 10,
-        }}
-        onPress={() =>
-          router.push(
-            `/finance/goals/${goal.id}`
-          )
-        }
-      >
-        <Text
-          style={{
-            fontWeight: "bold",
-            fontSize: 16,
-          }}
-        >
-          {goal.title}
-        </Text>
-
-        <Text>
-          {goal.current_amount} /{" "}
-          {goal.target_amount} MT
-        </Text>
-
-        {/* Progress bar */}
         <View
+
           style={{
-            height: 10,
-            backgroundColor: "#e5e7eb",
-            borderRadius: 5,
-            marginTop: 8,
-            overflow: "hidden",
+
+            flexDirection: "row",
+
+            flexWrap: "wrap",
+
+            justifyContent: "space-between"
+
           }}
+
         >
-          <View
-            style={{
-              height: "100%",
-              width: `${goal.progress}%`,
-              backgroundColor: "#16a34a",
-            }}
-          />
+
+          <DashboardCard title="Membros" value={dashboard.members} icon="people" />
+
+          <DashboardCard title="Famílias" value={dashboard.families} icon="home" />
+
+          <DashboardCard title="Sacramentos" value={dashboard.sacraments} icon="ribbon" />
+
+          <DashboardCard title="Eventos" value={dashboard.events} icon="calendar" />
+
+          <DashboardCard title="Grupos" value={dashboard.groups} icon="people-circle" />
+
+          <DashboardCard title="Contribuições" value={`${dashboard.contributions} MT`} icon="wallet" />
+
+          <DashboardCard title="Despesas" value={`${dashboard.expenses} MT`} icon="card" />
+
         </View>
 
-        <Text
-          style={{
-            marginTop: 5,
-            fontSize: 12,
-            color: "#555",
-          }}
-        >
-          {goal.progress}% concluído
-        </Text>
-      </TouchableOpacity>
-    ))
-  ) : (
-    <Text style={{ color: "#666" }}>
-      Nenhuma meta financeira ativa.
-    </Text>
-  )}
-</View>
 
-      <TouchableOpacity
-        style={{
-          backgroundColor: "#2563eb",
-          padding: 15,
-          borderRadius: 10,
-          alignItems: "center",
-          marginTop: 15,
-          marginBottom: 20,
-        }}
-        onPress={() =>
-          router.push("/reports/financial")
-        }
-      >
-        <Text
+
+        <TouchableOpacity
           style={{
-            color: "#fff",
+            backgroundColor: "#2563eb",
+            paddingVertical: 16,
+            borderRadius: 18,
+            alignItems: "center",
+            marginTop: 25,
+            elevation: 5,
+          }}
+          onPress={() => router.push("/reports/financial")}
+        >
+
+          <Text
+            style={{
+              color: "#fff",
+              fontWeight: "bold",
+              fontSize: 16,
+            }}
+          >
+            📊 Ver Relatório Financeiro
+          </Text>
+
+        </TouchableOpacity>
+
+
+        <BalanceCard balance={dashboard.balance} />
+
+
+
+        <Text
+
+          style={{
+
+            fontSize: 22,
+
             fontWeight: "bold",
+
+            marginBottom: 15
+
           }}
+
         >
-          Ver Relatório Financeiro
+
+          🎯 Metas Financeiras
+
         </Text>
-      </TouchableOpacity>
 
+        {
 
+          dashboard.goals.map((goal: any) => (
 
-    </ScrollView>
+            <GoalCard
+
+              key={goal.id}
+
+              goal={goal}
+
+            />
+
+          ))
+
+        }
+
+      </Animated.ScrollView>
+
+    </SafeAreaView>
+
   );
+
 }

@@ -21,6 +21,8 @@ import {
 import {
   getGroupDashboard,
 } from "../../services/groupDashboard";
+import AppHeader from "../../components/AppHeader";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function GroupsScreen() {
 
@@ -71,116 +73,284 @@ export default function GroupsScreen() {
   }
 
   return (
-    <View style={styles.container}>
+
+    <SafeAreaView
+      style={styles.container}
+    >
+
+      <AppHeader
+        title="Grupos"
+        subtitle="Comunidades Paroquiais"
+        icon="people-circle"
+      />
 
       {stats && (
 
-        <View style={styles.dashboard}>
+        <View style={styles.dashboardCard}>
 
-          <Text style={styles.title}>
+          <Text style={styles.dashboardTitle}>
             Resumo dos Grupos
           </Text>
 
-          <Text>
-            Grupos:
-            {" "}
-            {stats.groups}
-          </Text>
+          <View style={styles.dashboardRow}>
+            <Text style={styles.label}>
+              Grupos
+            </Text>
 
-          <Text>
-            Participações:
-            {" "}
-            {stats.memberships}
-          </Text>
+            <Text style={styles.value}>
+              {stats.groups}
+            </Text>
+          </View>
 
-          <Text>
-            Líderes:
-            {" "}
-            {stats.leaders}
-          </Text>
+          <View style={styles.dashboardRow}>
+            <Text style={styles.label}>
+              Participações
+            </Text>
+
+            <Text style={styles.value}>
+              {stats.memberships}
+            </Text>
+          </View>
+
+          <View style={styles.dashboardRow}>
+            <Text style={styles.label}>
+              Líderes
+            </Text>
+
+            <Text style={styles.value}>
+              {stats.leaders}
+            </Text>
+          </View>
 
         </View>
 
       )}
 
       <FlatList
+
         data={groups}
-        keyExtractor={(item: any) =>
-          item.id.toString()
-        }
+
+        keyExtractor={(item: any) => item.id.toString()}
+
+        showsVerticalScrollIndicator={false}
+
+        contentContainerStyle={{
+          paddingBottom: 30
+        }}
+
         renderItem={({ item }: any) => (
 
           <TouchableOpacity
-            style={styles.card}
+
+            style={styles.groupCard}
+
             onPress={() =>
-              router.push(
-                `/groups/${item.id}`
-              )
+              router.push(`/groups/${item.id}`)
             }
+
           >
 
-            <Text style={styles.name}>
-              {item.name}
-            </Text>
+            <View style={styles.groupRow}>
 
-            <Text>
-              Membros:
-              {" "}
-              {item.member_count}
-            </Text>
+              <View style={{ flex: 1 }}>
 
-            <Text>
-              {item.active
-                ? "Activo"
-                : "Inactivo"}
-            </Text>
+                <Text style={styles.groupName}>
+                  {item.name}
+                </Text>
+
+                <Text style={styles.memberText}>
+                  👥 {item.member_count} membros
+                </Text>
+
+                <Text
+                  style={[
+                    styles.status,
+                    {
+                      color: item.active
+                        ?
+                        "#16a34a"
+                        :
+                        "#dc2626"
+                    }
+                  ]}
+                >
+
+                  {item.active
+                    ?
+                    "🟢 Activo"
+                    :
+                    "🔴 Inactivo"}
+
+                </Text>
+
+              </View>
+
+              <Text style={styles.arrow}>
+                ›
+              </Text>
+
+            </View>
 
           </TouchableOpacity>
 
         )}
       />
 
-    </View>
+    </SafeAreaView>
+
   );
+
+
 }
 
 const styles = StyleSheet.create({
 
   container: {
+
     flex: 1,
-    padding: 15,
+
+    backgroundColor: "#f4f7fb",
+
+    paddingHorizontal: 20,
+
   },
 
   center: {
+
     flex: 1,
+
     justifyContent: "center",
+
     alignItems: "center",
+
+    backgroundColor: "#f4f7fb",
+
   },
 
-  dashboard: {
-    padding: 15,
-    backgroundColor: "#f5f5f5",
-    borderRadius: 10,
-    marginBottom: 15,
+  dashboardCard: {
+
+    backgroundColor: "#fff",
+
+    padding: 18,
+
+    borderRadius: 18,
+
+    marginBottom: 20,
+
+    elevation: 4,
+
+    shadowColor: "#000",
+
+    shadowOpacity: 0.08,
+
+    shadowRadius: 8,
+
   },
 
-  title: {
+  dashboardTitle: {
+
     fontSize: 18,
+
     fontWeight: "bold",
-    marginBottom: 10,
+
+    marginBottom: 15,
+
+    color: "#1e293b",
+
   },
 
-  card: {
-    padding: 15,
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 10,
+  dashboardRow: {
+
+    flexDirection: "row",
+
+    justifyContent: "space-between",
+
     marginBottom: 10,
+
   },
 
-  name: {
+  label: {
+
+    fontSize: 15,
+
+    color: "#64748b",
+
+  },
+
+  value: {
+
+    fontWeight: "bold",
+
     fontSize: 16,
-    fontWeight: "bold",
+
+    color: "#2563eb",
+
   },
+
+  groupCard: {
+
+    backgroundColor: "#fff",
+
+    padding: 18,
+
+    borderRadius: 18,
+
+    marginBottom: 15,
+
+    elevation: 3,
+
+    shadowColor: "#000",
+
+    shadowOpacity: 0.08,
+
+    shadowRadius: 8,
+
+  },
+
+  groupRow: {
+
+    flexDirection: "row",
+
+    justifyContent: "space-between",
+
+    alignItems: "center",
+
+  },
+
+  groupName: {
+
+    fontSize: 17,
+
+    fontWeight: "bold",
+
+    color: "#1e293b",
+
+  },
+
+  memberText: {
+
+    marginTop: 10,
+
+    fontSize: 15,
+
+    color: "#64748b",
+
+  },
+
+  status: {
+
+    marginTop: 12,
+
+    fontWeight: "600",
+
+  },
+
+  arrow: {
+
+    fontSize: 30,
+
+    color: "#94a3b8",
+
+  }
 
 });

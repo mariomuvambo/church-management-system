@@ -14,6 +14,12 @@ import {
 
 import { router } from "expo-router";
 
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import AppHeader from "../../components/AppHeader";
+
+import { Ionicons } from "@expo/vector-icons";
+
 import {
   getExpenses,
 } from "../../services/expenses";
@@ -48,174 +54,358 @@ export default function FinanceScreen() {
         await getExpenses();
 
       setStats(dashboard);
+
       setExpenses(data);
-
-    } catch (error) {
-
-      console.log(error);
 
     } finally {
 
       setLoading(false);
 
     }
+
   };
 
   if (loading) {
 
     return (
+
       <View style={styles.center}>
+
         <ActivityIndicator size="large" />
+
       </View>
+
     );
+
   }
 
   return (
-    <View style={styles.container}>
 
-      {stats && (
-        <View style={styles.dashboard}>
-
-            <Text style={styles.title}>
-            Resumo Financeiro
-            </Text>
-
-            <View style={styles.card}>
-            <Text>💰 Receita</Text>
-            <Text>{stats.income} MT</Text>
-            </View>
-
-            <View style={styles.card}>
-            <Text>💸 Despesas</Text>
-            <Text>{stats.expenses} MT</Text>
-            </View>
-
-            <View
-            style={[
-                styles.card,
-                { backgroundColor: "#d1fae5" },
-            ]}
-            >
-            <Text>📊 Saldo</Text>
-            <Text>{stats.balance} MT</Text>
-            </View>
-
-            
-
-        </View>
-    )}
-    
-
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() =>
-          router.push(
-            "/finance/create"
-          )
-        }
-      >
-        <Text style={styles.buttonText}>
-          Nova Despesa
-        </Text>
-      </TouchableOpacity>
+    <SafeAreaView
+      style={styles.safeArea}
+    >
 
       <FlatList
+
         data={expenses}
+
         keyExtractor={(item: any) =>
           item.id.toString()
         }
-        renderItem={({ item }: any) => (
+
+        ListHeaderComponent={
+
+          <>
+
+            <AppHeader
+
+              title="Finanças"
+
+              subtitle="Gestão Financeira"
+
+              icon="wallet"
+
+            />
+
+            <View style={styles.summaryCard}>
+
+              <Text style={styles.summaryTitle}>
+                Resumo Financeiro
+              </Text>
+
+              <View style={styles.summaryRow}>
+
+                <Text style={styles.label}>
+                  💰 Receita
+                </Text>
+
+                <Text style={styles.green}>
+                  {stats.income} MT
+                </Text>
+
+              </View>
+
+              <View style={styles.summaryRow}>
+
+                <Text style={styles.label}>
+                  💸 Despesas
+                </Text>
+
+                <Text style={styles.red}>
+                  {stats.expenses} MT
+                </Text>
+
+              </View>
+
+              <View style={styles.summaryRow}>
+
+                <Text style={styles.label}>
+                  📈 Saldo
+                </Text>
+
+                <Text style={styles.blue}>
+                  {stats.balance} MT
+                </Text>
+
+              </View>
+
+            </View>
+
+            <TouchableOpacity
+
+              style={styles.button}
+
+              onPress={() =>
+                router.push("/finance/create")
+              }
+
+            >
+
+              <Ionicons
+
+                name="add-circle"
+
+                size={22}
+
+                color="#fff"
+
+              />
+
+              <Text style={styles.buttonText}>
+
+                Nova Despesa
+
+              </Text>
+
+            </TouchableOpacity>
+
+          </>
+
+        }
+
+        renderItem={({ item }) => (
 
           <TouchableOpacity
-            style={styles.card}
+
+            style={styles.expenseCard}
+
             onPress={() =>
-              router.push(
-                `/finance/${item.id}`
-              )
+              router.push(`/finance/${item.id}`)
             }
+
           >
 
-            <Text style={styles.name}>
-              {item.description}
-            </Text>
+            <View
+              style={styles.row}
+            >
 
-            <Text>
-              Categoria:
-              {" "}
-              {item.category_name}
-            </Text>
+              <View style={{ flex: 1 }}>
 
-            <Text>
-              Valor:
-              {" "}
-              {item.amount} MT
-            </Text>
+                <Text style={styles.name}>
 
-            <Text>
-              Data:
-              {" "}
-              {item.expense_date}
-            </Text>
+                  {item.description}
+
+                </Text>
+
+                <Text style={styles.category}>
+
+                  {item.category_name}
+
+                </Text>
+
+              </View>
+
+              <Ionicons
+
+                name="chevron-forward"
+
+                size={22}
+
+                color="#94a3b8"
+
+              />
+
+            </View>
+
+            <View
+              style={styles.infoRow}
+            >
+
+              <Ionicons
+
+                name="cash"
+
+                size={18}
+
+                color="#16a34a"
+
+              />
+
+              <Text style={styles.amount}>
+
+                {item.amount} MT
+
+              </Text>
+
+            </View>
+
+            <View
+              style={styles.infoRow}
+            >
+
+              <Ionicons
+
+                name="calendar"
+
+                size={18}
+
+                color="#64748b"
+
+              />
+
+              <Text style={styles.date}>
+
+                {item.expense_date}
+
+              </Text>
+
+            </View>
 
           </TouchableOpacity>
 
         )}
+
+        showsVerticalScrollIndicator={false}
+
+        contentContainerStyle={{
+          paddingBottom:40
+        }}
+
       />
 
-    </View>
+    </SafeAreaView>
+
   );
+
 }
 
 const styles = StyleSheet.create({
 
-  container: {
-    flex: 1,
-    padding: 15,
-  },
+safeArea:{
+flex:1,
+backgroundColor:"#f4f7fb",
+},
 
-  center: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
+center:{
+flex:1,
+justifyContent:"center",
+alignItems:"center",
+},
 
-  dashboard: {
-    padding: 15,
-    backgroundColor: "#f5f5f5",
-    borderRadius: 10,
-    marginBottom: 15,
-  },
+summaryCard:{
+backgroundColor:"#fff",
+padding:20,
+borderRadius:18,
+marginBottom:20,
+elevation:4,
+shadowColor:"#000",
+shadowOpacity:0.08,
+shadowRadius:8,
+},
 
-  title: {
-    fontSize: 18,
-    fontWeight: "bold",
-    marginBottom: 10,
-  },
+summaryTitle:{
+fontSize:18,
+fontWeight:"bold",
+marginBottom:15,
+color:"#1e293b",
+},
 
-  button: {
-    backgroundColor: "#2563eb",
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 15,
-    alignItems: "center",
-  },
+summaryRow:{
+flexDirection:"row",
+justifyContent:"space-between",
+marginBottom:12,
+},
 
-  buttonText: {
-    color: "#fff",
-    fontWeight: "bold",
-  },
+label:{
+fontSize:15,
+color:"#64748b",
+},
 
-  card: {
-    padding: 15,
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 10,
-    marginBottom: 10,
-  },
+green:{
+fontWeight:"bold",
+color:"#16a34a",
+},
 
-  name: {
-    fontSize: 16,
-    fontWeight: "bold",
-  },
+red:{
+fontWeight:"bold",
+color:"#dc2626",
+},
+
+blue:{
+fontWeight:"bold",
+color:"#2563eb",
+},
+
+button:{
+backgroundColor:"#2563eb",
+padding:15,
+borderRadius:15,
+marginBottom:20,
+flexDirection:"row",
+justifyContent:"center",
+alignItems:"center",
+},
+
+buttonText:{
+marginLeft:8,
+color:"#fff",
+fontWeight:"bold",
+fontSize:16,
+},
+
+expenseCard:{
+backgroundColor:"#fff",
+padding:18,
+borderRadius:18,
+marginBottom:15,
+elevation:3,
+shadowColor:"#000",
+shadowOpacity:0.08,
+shadowRadius:8,
+},
+
+row:{
+flexDirection:"row",
+alignItems:"center",
+},
+
+name:{
+fontSize:17,
+fontWeight:"bold",
+color:"#1e293b",
+},
+
+category:{
+marginTop:5,
+fontSize:14,
+color:"#64748b",
+},
+
+infoRow:{
+flexDirection:"row",
+alignItems:"center",
+marginTop:12,
+},
+
+amount:{
+marginLeft:8,
+fontWeight:"bold",
+color:"#16a34a",
+},
+
+date:{
+marginLeft:8,
+color:"#64748b",
+},
 
 });

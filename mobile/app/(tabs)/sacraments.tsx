@@ -4,6 +4,7 @@ import {
   FlatList,
   ActivityIndicator,
   TouchableOpacity,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -11,11 +12,17 @@ import {
   useEffect,
 } from "react";
 
-import {
-  getSacramentDashboard
-} from "../../services/sacramentDashboard";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { Ionicons } from "@expo/vector-icons";
 
 import { router } from "expo-router";
+
+import AppHeader from "../../components/AppHeader";
+
+import {
+  getSacramentDashboard,
+} from "../../services/sacramentDashboard";
 
 import {
   getSacraments,
@@ -23,138 +30,322 @@ import {
 
 export default function SacramentsScreen() {
 
-  const [stats, setStats] =
-  useState<any>(null);
+  const [stats, setStats] = useState<any>(null);
 
-  const [loading, setLoading] =
-    useState(true);
+  const [loading, setLoading] = useState(true);
 
-  const [sacraments, setSacraments] =
-    useState([]);
+  const [sacraments, setSacraments] = useState<any[]>([]);
 
   useEffect(() => {
     loadSacraments();
   }, []);
 
-  const loadSacraments =
+  const loadSacraments = async () => {
 
-    async () => {
+    try {
 
-      try {
+      const dashboard =
+        await getSacramentDashboard();
 
-        const dashboard =
-          await getSacramentDashboard();
+      const data =
+        await getSacraments();
 
-        setStats(dashboard);
+      setStats(dashboard);
 
-        const data =
-          await getSacraments();
+      setSacraments(data);
 
-        setSacraments(data);
+    } catch (error) {
 
-      } catch (error) {
+      console.log(error);
 
-        console.log(error);
+    } finally {
 
-      } finally {
+      setLoading(false);
 
-        setLoading(false);
+    }
 
-      }
-    };
+  };
 
-   if (loading) {
+  if (loading) {
+
     return (
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <ActivityIndicator size="large" />
+
+      <View style={styles.loading}>
+
+        <ActivityIndicator
+          size="large"
+          color="#2563eb"
+        />
+
       </View>
+
     );
+
   }
 
- return (
-  <View style={{
-    padding: 15,
-    backgroundColor: "#f5f5f5",
-  }}
->
-      <Text
-      style={{
-        fontSize: 18,
-        fontWeight: "bold",
-        marginBottom: 10,
-      }}
-    >
-      Dashboard dos Sacramentos
-    </Text>
-    
+  return (
 
-    {stats && (
-      <View
-        style={{
-          padding: 15,
-          backgroundColor: "#f5f5f5",
+    <SafeAreaView style={styles.container}>
+
+      <FlatList
+
+        data={sacraments}
+
+        keyExtractor={(item) =>
+          item.id.toString()
+        }
+
+        contentContainerStyle={{
+          padding:20,
+          paddingBottom:40,
         }}
-      >
-        <Text>
-          Total: {stats.total}
-        </Text>
 
-        <Text>
-          Batismos: {stats.baptisms}
-        </Text>
+        ListHeaderComponent={
 
-        <Text>
-          Comunhões: {stats.communions}
-        </Text>
+          <>
+            <AppHeader
+              title="Sacramentos"
+              subtitle="Registos Sacramentais"
+              icon="ribbon"
+            />
 
-        <Text>
-          Crismas: {stats.confirmations}
-        </Text>
+            {stats && (
 
-        <Text>
-          Casamentos: {stats.marriages}
-        </Text>
-      </View>
-    )}
+              <View style={styles.dashboardCard}>
 
-    <FlatList
-      data={sacraments}
-      keyExtractor={(item: any) =>
-        item.id.toString()
-      }
-      renderItem={({ item }: any) => (
-        <TouchableOpacity
-          onPress={() =>
-            router.push(
-              `/sacraments/${item.id}`
-            )
-          }
-          style={{
-            padding: 15,
-            borderBottomWidth: 1,
-          }}
-        >
-          <Text>
-            {item.member_name}
-          </Text>
+                <Text style={styles.dashboardTitle}>
+                  Dashboard dos Sacramentos
+                </Text>
 
-          <Text>
-            {item.sacrament_type}
-          </Text>
+                <View style={styles.row}>
+                  <Text style={styles.label}>
+                    Total
+                  </Text>
 
-          <Text>
-            {item.date}
-          </Text>
-        </TouchableOpacity>
-      )}
-    />
+                  <Text style={styles.value}>
+                    {stats.total}
+                  </Text>
+                </View>
 
-  </View>
-);
+                <View style={styles.row}>
+                  <Text style={styles.label}>
+                    Batismos
+                  </Text>
+
+                  <Text style={styles.value}>
+                    {stats.baptisms}
+                  </Text>
+                </View>
+
+                <View style={styles.row}>
+                  <Text style={styles.label}>
+                    Comunhões
+                  </Text>
+
+                  <Text style={styles.value}>
+                    {stats.communions}
+                  </Text>
+                </View>
+
+                <View style={styles.row}>
+                  <Text style={styles.label}>
+                    Crismas
+                  </Text>
+
+                  <Text style={styles.value}>
+                    {stats.confirmations}
+                  </Text>
+                </View>
+
+                <View style={styles.row}>
+                  <Text style={styles.label}>
+                    Casamentos
+                  </Text>
+
+                  <Text style={styles.value}>
+                    {stats.marriages}
+                  </Text>
+                </View>
+
+              </View>
+
+            )}
+
+          </>
+
+        }
+
+        ListEmptyComponent={
+
+          <View style={styles.empty}>
+
+            <Ionicons
+              name="albums-outline"
+              size={70}
+              color="#cbd5e1"
+            />
+
+            <Text style={styles.emptyText}>
+              Nenhum sacramento encontrado.
+            </Text>
+
+          </View>
+
+        }
+
+        renderItem={({ item }) => (
+
+          <TouchableOpacity
+
+            style={styles.card}
+
+            activeOpacity={0.8}
+
+            onPress={() =>
+              router.push(`/sacraments/${item.id}`)
+            }
+
+          >
+
+            <View style={styles.cardHeader}>
+
+              <View>
+
+                <Text style={styles.memberName}>
+                  {item.member_name}
+                </Text>
+
+                <Text style={styles.type}>
+                  {item.sacrament_type}
+                </Text>
+
+                <Text style={styles.date}>
+                  📅 {item.date}
+                </Text>
+
+              </View>
+
+              <Ionicons
+                name="chevron-forward"
+                size={22}
+                color="#94a3b8"
+              />
+
+            </View>
+
+          </TouchableOpacity>
+
+        )}
+
+      />
+
+    </SafeAreaView>
+
+  );
+
 }
+
+const styles = StyleSheet.create({
+
+  container:{
+    flex:1,
+    backgroundColor:"#f4f7fb",
+  },
+
+  loading:{
+    flex:1,
+    justifyContent:"center",
+    alignItems:"center",
+  },
+
+  dashboardCard:{
+    backgroundColor:"#fff",
+    borderRadius:18,
+    padding:20,
+    marginBottom:20,
+
+    elevation:4,
+
+    shadowColor:"#000",
+
+    shadowOpacity:0.08,
+
+    shadowRadius:8,
+  },
+
+  dashboardTitle:{
+    fontSize:18,
+    fontWeight:"700",
+    color:"#1e293b",
+    marginBottom:18,
+  },
+
+  row:{
+    flexDirection:"row",
+    justifyContent:"space-between",
+    marginBottom:12,
+  },
+
+  label:{
+    color:"#64748b",
+    fontSize:15,
+  },
+
+  value:{
+    fontWeight:"700",
+    fontSize:16,
+    color:"#1e293b",
+  },
+
+  card:{
+    backgroundColor:"#fff",
+    borderRadius:18,
+    padding:18,
+    marginBottom:15,
+
+    elevation:3,
+
+    shadowColor:"#000",
+
+    shadowOpacity:0.06,
+
+    shadowRadius:6,
+  },
+
+  cardHeader:{
+    flexDirection:"row",
+    justifyContent:"space-between",
+    alignItems:"center",
+  },
+
+  memberName:{
+    fontSize:17,
+    fontWeight:"700",
+    color:"#1e293b",
+  },
+
+  type:{
+    marginTop:8,
+    color:"#2563eb",
+    fontWeight:"600",
+    fontSize:15,
+  },
+
+  date:{
+    marginTop:8,
+    color:"#94a3b8",
+    fontSize:14,
+  },
+
+  empty:{
+    marginTop:70,
+    alignItems:"center",
+  },
+
+  emptyText:{
+    marginTop:15,
+    fontSize:16,
+    color:"#64748b",
+  },
+
+});
