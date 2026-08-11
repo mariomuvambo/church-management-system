@@ -133,26 +133,40 @@ class ExpenseRepository:
 
     def monthly_totals(
         self,
-        month=None,
-        year=None
+        start_date=None,
+        end_date=None
     ):
 
-        queryset = self.filter_by_period(
-            Expense.objects.all(),
-            month,
-            year
-        )
+        queryset = self.get_queryset()
+
+        if start_date:
+
+            queryset = queryset.filter(
+                expense_date__gte=start_date
+            )
+
+        if end_date:
+
+            queryset = queryset.filter(
+                expense_date__lte=end_date
+            )
 
         return (
             queryset
             .annotate(
-                month=ExtractMonth("expense_date")
+                month=ExtractMonth(
+                    "expense_date"
+                )
             )
-            .values("month")
+            .values(
+                "month"
+            )
             .annotate(
                 total=Sum("amount")
             )
-            .order_by("month")
+            .order_by(
+                "month"
+            )
         )
 
 

@@ -68,15 +68,22 @@ class ContributionRepository:
 
     def monthly_totals(
         self,
-        month=None,
-        year=None
+        start_date=None,
+        end_date=None
     ):
 
-        queryset = self.filter_by_period(
-            self.get_queryset(),
-            month,
-            year
-        )
+        
+        queryset = self.get_queryset()
+
+        if start_date:
+            queryset = queryset.filter(
+                contribution_date__gte=start_date
+            )
+
+        if end_date:
+            queryset = queryset.filter(
+                contribution_date__lte=end_date
+            )
 
         return (
             queryset
