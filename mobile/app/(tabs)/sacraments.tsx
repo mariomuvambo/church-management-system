@@ -1,351 +1,268 @@
 import {
-  View,
-  Text,
-  FlatList,
-  ActivityIndicator,
-  TouchableOpacity,
-  StyleSheet,
-} from "react-native";
-
-import {
-  useState,
-  useEffect,
+    useEffect,
+    useState
 } from "react";
 
-import { SafeAreaView } from "react-native-safe-area-context";
-
-import { Ionicons } from "@expo/vector-icons";
-
-import { router } from "expo-router";
-
-import AppHeader from "../../components/AppHeader";
 
 import {
-  getSacramentDashboard,
-} from "../../services/sacramentDashboard";
+    FlatList
+} from "react-native";
+
+
+import PageContainer from "../../components/layout/PageContainer";
+
+import AppHeader from "../../components/layout/AppHeader";
+
+import SectionTitle from "../../components/layout/SectionTitle";
+
+
+import DashboardGrid from "@/components/common/DashboardGrid";
+
+
+import DashboardCard from "../../components/cards/DashboardCard";
+
+
+import SacramentCard from "../../components/cards/SacramentCard";
+
+
+import LoadingScreen from "../../components/layout/LoadingScreen";
+
+import EmptyState from "../../components/layout/EmptyState";
+
 
 import {
-  getSacraments,
+    getSacraments
 } from "../../services/sacraments";
 
-export default function SacramentsScreen() {
 
-  const [stats, setStats] = useState<any>(null);
+import {
+    getSacramentDashboard
+} from "../../services/sacramentDashboard";
 
-  const [loading, setLoading] = useState(true);
 
-  const [sacraments, setSacraments] = useState<any[]>([]);
 
-  useEffect(() => {
-    loadSacraments();
-  }, []);
+export default function SacramentsScreen(){
 
-  const loadSacraments = async () => {
 
-    try {
+const [sacraments,setSacraments]=useState<any[]>([]);
 
-      const dashboard =
-        await getSacramentDashboard();
 
-      const data =
-        await getSacraments();
+const [stats,setStats]=useState<any>(null);
 
-      setStats(dashboard);
 
-      setSacraments(data);
+const [loading,setLoading]=useState(true);
 
-    } catch (error) {
 
-      console.log(error);
 
-    } finally {
+useEffect(()=>{
 
-      setLoading(false);
+    loadData();
 
-    }
+},[]);
 
-  };
 
-  if (loading) {
 
-    return (
+const loadData=async()=>{
 
-      <View style={styles.loading}>
 
-        <ActivityIndicator
-          size="large"
-          color="#2563eb"
-        />
+try{
 
-      </View>
 
-    );
+const dashboard =
+await getSacramentDashboard();
 
-  }
 
-  return (
+const data =
+await getSacraments();
 
-    <SafeAreaView style={styles.container}>
 
-      <FlatList
 
-        data={sacraments}
+setStats(dashboard);
 
-        keyExtractor={(item) =>
-          item.id.toString()
-        }
 
-        contentContainerStyle={{
-          padding:20,
-          paddingBottom:40,
-        }}
+setSacraments(data);
 
-        ListHeaderComponent={
 
-          <>
-            <AppHeader
-              title="Sacramentos"
-              subtitle="Registos Sacramentais"
-              icon="ribbon"
-            />
 
-            {stats && (
+}catch(error){
 
-              <View style={styles.dashboardCard}>
 
-                <Text style={styles.dashboardTitle}>
-                  Dashboard dos Sacramentos
-                </Text>
+console.log(error);
 
-                <View style={styles.row}>
-                  <Text style={styles.label}>
-                    Total
-                  </Text>
-
-                  <Text style={styles.value}>
-                    {stats.total}
-                  </Text>
-                </View>
-
-                <View style={styles.row}>
-                  <Text style={styles.label}>
-                    Batismos
-                  </Text>
-
-                  <Text style={styles.value}>
-                    {stats.baptisms}
-                  </Text>
-                </View>
-
-                <View style={styles.row}>
-                  <Text style={styles.label}>
-                    Comunhões
-                  </Text>
-
-                  <Text style={styles.value}>
-                    {stats.communions}
-                  </Text>
-                </View>
-
-                <View style={styles.row}>
-                  <Text style={styles.label}>
-                    Crismas
-                  </Text>
-
-                  <Text style={styles.value}>
-                    {stats.confirmations}
-                  </Text>
-                </View>
-
-                <View style={styles.row}>
-                  <Text style={styles.label}>
-                    Casamentos
-                  </Text>
-
-                  <Text style={styles.value}>
-                    {stats.marriages}
-                  </Text>
-                </View>
-
-              </View>
-
-            )}
-
-          </>
-
-        }
-
-        ListEmptyComponent={
-
-          <View style={styles.empty}>
-
-            <Ionicons
-              name="albums-outline"
-              size={70}
-              color="#cbd5e1"
-            />
-
-            <Text style={styles.emptyText}>
-              Nenhum sacramento encontrado.
-            </Text>
-
-          </View>
-
-        }
-
-        renderItem={({ item }) => (
-
-          <TouchableOpacity
-
-            style={styles.card}
-
-            activeOpacity={0.8}
-
-            onPress={() =>
-              router.push(`/sacraments/${item.id}`)
-            }
-
-          >
-
-            <View style={styles.cardHeader}>
-
-              <View>
-
-                <Text style={styles.memberName}>
-                  {item.member_name}
-                </Text>
-
-                <Text style={styles.type}>
-                  {item.sacrament_type}
-                </Text>
-
-                <Text style={styles.date}>
-                  📅 {item.date}
-                </Text>
-
-              </View>
-
-              <Ionicons
-                name="chevron-forward"
-                size={22}
-                color="#94a3b8"
-              />
-
-            </View>
-
-          </TouchableOpacity>
-
-        )}
-
-      />
-
-    </SafeAreaView>
-
-  );
 
 }
 
-const styles = StyleSheet.create({
+finally{
 
-  container:{
-    flex:1,
-    backgroundColor:"#f4f7fb",
-  },
 
-  loading:{
-    flex:1,
-    justifyContent:"center",
-    alignItems:"center",
-  },
+setLoading(false);
 
-  dashboardCard:{
-    backgroundColor:"#fff",
-    borderRadius:18,
-    padding:20,
-    marginBottom:20,
 
-    elevation:4,
+}
 
-    shadowColor:"#000",
 
-    shadowOpacity:0.08,
+};
 
-    shadowRadius:8,
-  },
 
-  dashboardTitle:{
-    fontSize:18,
-    fontWeight:"700",
-    color:"#1e293b",
-    marginBottom:18,
-  },
 
-  row:{
-    flexDirection:"row",
-    justifyContent:"space-between",
-    marginBottom:12,
-  },
 
-  label:{
-    color:"#64748b",
-    fontSize:15,
-  },
+if(loading){
 
-  value:{
-    fontWeight:"700",
-    fontSize:16,
-    color:"#1e293b",
-  },
+return <LoadingScreen/>;
 
-  card:{
-    backgroundColor:"#fff",
-    borderRadius:18,
-    padding:18,
-    marginBottom:15,
+}
 
-    elevation:3,
 
-    shadowColor:"#000",
 
-    shadowOpacity:0.06,
+return (
 
-    shadowRadius:6,
-  },
+<PageContainer>
 
-  cardHeader:{
-    flexDirection:"row",
-    justifyContent:"space-between",
-    alignItems:"center",
-  },
 
-  memberName:{
-    fontSize:17,
-    fontWeight:"700",
-    color:"#1e293b",
-  },
+<AppHeader
 
-  type:{
-    marginTop:8,
-    color:"#2563eb",
-    fontWeight:"600",
-    fontSize:15,
-  },
+title="Sacramentos"
 
-  date:{
-    marginTop:8,
-    color:"#94a3b8",
-    fontSize:14,
-  },
+subtitle="Registos Sacramentais"
 
-  empty:{
-    marginTop:70,
-    alignItems:"center",
-  },
+icon="ribbon"
 
-  emptyText:{
-    marginTop:15,
-    fontSize:16,
-    color:"#64748b",
-  },
+/>
 
-});
+
+
+{stats && (
+
+
+<>
+
+
+<SectionTitle
+
+title="Dashboard"
+
+/>
+
+
+
+<DashboardGrid>
+
+
+<DashboardCard
+
+title="Total"
+
+value={stats.total}
+
+icon="albums"
+
+/>
+
+
+
+<DashboardCard
+
+title="Batismos"
+
+value={stats.baptisms}
+
+icon="water"
+
+/>
+
+
+
+<DashboardCard
+
+title="Comunhões"
+
+value={stats.communions}
+
+icon="heart"
+
+/>
+
+
+
+<DashboardCard
+
+title="Casamentos"
+
+value={stats.marriages}
+
+icon="people"
+
+/>
+
+
+
+</DashboardGrid>
+
+
+</>
+
+
+)}
+
+
+
+
+
+<FlatList
+
+
+data={sacraments}
+
+
+keyExtractor={(item)=>
+
+item.id.toString()
+
+}
+
+
+
+renderItem={({item})=>(
+
+
+<SacramentCard
+
+sacrament={item}
+
+/>
+
+
+)}
+
+
+
+ListEmptyComponent={
+
+
+<EmptyState
+
+title="Nenhum sacramento encontrado"
+
+subtitle="Ainda não existem registos."
+
+/>
+
+
+}
+
+
+
+showsVerticalScrollIndicator={false}
+
+
+/>
+
+
+
+</PageContainer>
+
+
+);
+
+
+}

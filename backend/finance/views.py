@@ -1,12 +1,9 @@
-from django.db.models import Sum, F
-
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from .services.categories import CategoryService
 
-from contributions.models import Contribution
-from django.db.models.functions import ExtractMonth
 
 from .models import (
     ExpenseCategory,
@@ -15,168 +12,136 @@ from .models import (
     GoalContribution
 )
 
+
+
 from .serializers import (
     ExpenseCategorySerializer,
     ExpenseSerializer,
     FinancialGoalSerializer,
     GoalContributionSerializer,
+    FinanceDashboardSerializer
 )
 
 
 
-class ExpenseCategoryViewSet(
-    viewsets.ModelViewSet
-):
+from .services.expenses import (
+    ExpenseService
+)
 
-    queryset = ExpenseCategory.objects.all()
+
+from .services.goals import (
+    GoalService
+)
+
+
+from .services.dashboard import (
+    FinanceDashboardService
+)
+
+
+
+
+class ExpenseCategoryViewSet(viewsets.ModelViewSet):
+
     serializer_class = ExpenseCategorySerializer
     permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return CategoryService.list()
+
 
 
 class ExpenseViewSet(
     viewsets.ModelViewSet
 ):
-    
-    
-
-    queryset = Expense.objects.all().order_by(
-        "-expense_date"
-    )
 
     serializer_class = ExpenseSerializer
-    permission_classes = [IsAuthenticated]
+
+    permission_classes = [
+        IsAuthenticated
+    ]
+
+    def get_queryset(self):
+
+        return ExpenseService.list()
 
     def perform_create(
         self,
         serializer
     ):
-        serializer.save(
-            created_by=self.request.user
+
+        ExpenseService.create_expense(
+            serializer,
+            self.request.user
         )
 
-    @action(
-    detail=False,
-    methods=["get"]
-)
-    
-    def dashboard(self, request):
+    def perform_update(
+        self,
+        serializer
+    ):
 
-        month = request.query_params.get("month")
-        year = request.query_params.get("year")
+        ExpenseService.update_expense(
+            serializer
+        )
+
+    def perform_destroy(
+        self,
+        instance
+    ):
+
+        ExpenseService.delete_expense(
+            instance
+        )
+    @action(
+        detail=False,
+        methods=[
+            "get"
+        ]
+    )
+    def dashboard(
+        self,
+        request
+    ):
+
+
+        month = request.query_params.get(
+            "month"
+        )
+
+
+        year = request.query_params.get(
+            "year"
+        )
+
 
         if month:
             month = int(month)
 
+
         if year:
             year = int(year)
 
-        contributions = Contribution.objects.all()
-        expenses = Expense.objects.all()
 
-        if month:
-            contributions = contributions.filter(
-                contribution_date__month=month
-            )
 
-            expenses = expenses.filter(
-                expense_date__month=month
-            )
-
-        if year:
-            contributions = contributions.filter(
-                contribution_date__year=year
-            )
-
-            expenses = expenses.filter(
-                expense_date__year=year
-            )
-
-        total_income = (
-            contributions.aggregate(
-                total=Sum("amount")
-            )["total"] or 0
+        service = FinanceDashboardService(
+            month=month,
+            year=year
         )
 
-        total_expenses = (
-            expenses.aggregate(
-                total=Sum("amount")
-            )["total"] or 0
+
+        data = service.build()
+
+
+        serializer = FinanceDashboardSerializer(
+            data
         )
 
-        balance = (
-            total_income -
-            total_expenses
+
+        return Response(
+            serializer.data
         )
 
-        expenses_by_category = (
-            expenses
-            .values(
-                category_name=F("category__name")
-            )
-            .annotate(
-                total=Sum("amount")
-            )
-            .order_by("-total")
-        )
 
-        latest_expenses = (
-            expenses
-            .order_by("-expense_date")[:5]
-            .values(
-                "description",
-                "amount",
-                "expense_date"
-            )
-        )
-
-        return Response({
-            "income": total_income,
-            "expenses": total_expenses,
-            "balance": balance,
-            "by_category": expenses_by_category,
-            "latest_expenses": latest_expenses,
-            "month": month,
-            "year": year,
-        })
-    
-    @action(
-    detail=False,
-    methods=["get"]
-)
-    def monthly_summary(self, request):
-
-        income_data = (
-            Contribution.objects
-            .annotate(
-                month=ExtractMonth(
-                    "contribution_date"
-                )
-            )
-            .values("month")
-            .annotate(
-                total=Sum("amount")
-            )
-            .order_by("month")
-        )
-
-        expense_data = (
-            Expense.objects
-            .annotate(
-                month=ExtractMonth(
-                    "expense_date"
-                )
-            )
-            .values("month")
-            .annotate(
-                total=Sum("amount")
-            )
-            .order_by("month")
-        )
-
-        return Response({
-            "income": income_data,
-            "expenses": expense_data,
-        })
 
 
 
@@ -184,87 +149,68 @@ class GoalContributionViewSet(
     viewsets.ModelViewSet
 ):
 
-    queryset = GoalContribution.objects.all()
 
     serializer_class = (
         GoalContributionSerializer
     )
 
+
     permission_classes = [
         IsAuthenticated
     ]
+
+
+    def get_queryset(self):
+
+        return (
+            GoalService.repository
+            .get_contributions()
+        )
+
 
     def perform_create(
         self,
         serializer
     ):
 
-        contribution = serializer.save()
-
-        goal = contribution.goal
-
-        goal.current_amount += (
-            contribution.amount
+        GoalService.add_contribution(
+            serializer
         )
 
-        goal.save()
+
+
+
+
 
 class FinancialGoalViewSet(
     viewsets.ModelViewSet
 ):
 
-    queryset = FinancialGoal.objects.all()
 
-    serializer_class = FinancialGoalSerializer
+    serializer_class = (
+        FinancialGoalSerializer
+    )
+
 
     permission_classes = [
         IsAuthenticated
     ]
 
-    @action(
-        detail=True,
-        methods=["get"]
-    )
-    def contributions(self, request, pk=None):
 
-        goal = self.get_object()
+    def get_queryset(self):
 
-        serializer = GoalContributionSerializer(
-            goal.contributions.all().order_by(
-                "-contribution_date"
-            ),
-            many=True
+        return (
+            GoalService.repository
+            .get_goals()
         )
 
-        return Response(serializer.data)
-    
 
-    @contributions.mapping.post
-    def add_contribution(
+    def perform_create(
         self,
-        request,
-        pk=None
+        serializer
     ):
 
-        goal = self.get_object()
-
-        serializer = GoalContributionSerializer(
-            data=request.data
-        )
-
-        serializer.is_valid(
-            raise_exception=True
-        )
-
-        contribution = serializer.save(
-            goal=goal
-        )
-
-        goal.current_amount += contribution.amount
-        goal.save()
-
-        return Response(
-            GoalContributionSerializer(
-                contribution
-            ).data
+        GoalService.create_goal(
+            serializer,
+            self.request.user
         )

@@ -51,15 +51,17 @@ export default function AppHeader({
 
 const styles = StyleSheet.create({
 
-  container: {
+  container:{
 
-    flexDirection: "row",
+    flexDirection:"row",
 
-    alignItems: "center",
+    alignItems:"center",
 
-    marginBottom: 25,
+    paddingVertical:12,
 
-  },
+    marginBottom:24,
+
+},
 
   iconContainer: {
 

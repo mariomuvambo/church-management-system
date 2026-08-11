@@ -13,23 +13,26 @@ router = DefaultRouter()
 
 router.register(
     "categories",
-    ExpenseCategoryViewSet
+    ExpenseCategoryViewSet,
+    basename="expense-category"
 )
 
 router.register(
     "expenses",
-    ExpenseViewSet
+    ExpenseViewSet,
+    basename="expense"
 )
 
 router.register(
     "goals",
-    FinancialGoalViewSet
+    FinancialGoalViewSet,
+    basename="financial-goal"
 )
 
 router.register(
-    "goal-contributions",
-    GoalContributionViewSet
+    "contributions",
+    GoalContributionViewSet,
+    basename="goal-contribution"
 )
-
 
 urlpatterns = router.urls

@@ -1,375 +1,167 @@
-import {
-  View,
-  Text,
-  FlatList,
-  TextInput,
-  ActivityIndicator,
-  TouchableOpacity,
-  StyleSheet,
-} from "react-native";
+import { useEffect, useState } from "react";
+
+import ListScreen from "../../components/common/ListScreen";
+
+import DashboardGrid from "../../components/common/DashboardGrid";
+
+import DashboardCard from "../../components/cards/DashboardCard";
+
+import SectionTitle from "../../components/layout/SectionTitle";
+
+import EventCard from "../../components/cards/EventCard";
+
+import LoadingScreen from "../../components/layout/LoadingScreen";
 
 import {
-  useState,
-  useEffect,
-} from "react";
-
-import { SafeAreaView } from "react-native-safe-area-context";
-
-import { router } from "expo-router";
-
-import { Ionicons } from "@expo/vector-icons";
-
-import AppHeader from "../../components/AppHeader";
-
-import {
-  getEvents,
-  searchEvents,
+    getEvents,
+    searchEvents,
 } from "../../services/events";
 
 import {
-  getEventDashboard,
+    getEventDashboard,
 } from "../../services/eventDashboard";
+import CrudScreen from "@/components/common/CrudScreen";
 
 export default function EventsScreen() {
 
-  const [events, setEvents] = useState<any[]>([]);
-  const [stats, setStats] = useState<any>(null);
-  const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
+    const [events, setEvents] = useState<any[]>([]);
+    const [stats, setStats] = useState<any>(null);
+    const [search, setSearch] = useState("");
+    const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadEvents();
-  }, []);
+    useEffect(() => {
+        loadEvents();
+    }, []);
 
-  const loadEvents = async () => {
+    const loadEvents = async () => {
 
-    try {
+        try {
 
-      const dashboard = await getEventDashboard();
-      setStats(dashboard);
+            setLoading(true);
 
-      const data = await getEvents();
-      setEvents(data);
+            const dashboard = await getEventDashboard();
+            const data = await getEvents();
 
-    } catch (error) {
+            setStats(dashboard);
+            setEvents(data);
 
-      console.log(error);
+        } catch (error) {
 
-    } finally {
+            console.log(error);
 
-      setLoading(false);
+        } finally {
+
+            setLoading(false);
+
+        }
+
+    };
+
+    const handleSearch = async (text: string) => {
+
+        setSearch(text);
+
+        if (!text.trim()) {
+
+            loadEvents();
+            return;
+
+        }
+
+        try {
+
+            const data = await searchEvents(text);
+
+            setEvents(data);
+
+        } catch (error) {
+
+            console.log(error);
+
+        }
+
+    };
+
+    if (loading) {
+
+        return <LoadingScreen />;
 
     }
 
-  };
+   return (
 
-  const handleSearch = async (text: string) => {
+    <CrudScreen
 
-    setSearch(text);
+        title="Eventos"
 
-    if (!text.trim()) {
+        subtitle="Agenda Paroquial"
 
-      loadEvents();
-      return;
+        icon="calendar"
 
-    }
-
-    const data = await searchEvents(text);
-    setEvents(data);
-
-  };
-
-  if (loading) {
-
-    return (
-
-      <View style={styles.loading}>
-
-        <ActivityIndicator size="large"/>
-
-      </View>
-
-    );
-
-  }
-
-  return (
-
-    <SafeAreaView
-      style={styles.container}
-    >
-
-      <FlatList
+        loading={loading}
 
         data={events}
 
-        keyExtractor={(item) =>
-          item.id.toString()
-        }
+        search={search}
 
-        showsVerticalScrollIndicator={false}
+        onSearch={handleSearch}
 
-        ListHeaderComponent={
+        headerComponent={
 
-          <>
+            stats && (
 
-            <AppHeader
-              title="Eventos"
-              subtitle="Agenda Paroquial"
-              icon="calendar"
-            />
+                <>
 
-            {stats && (
+                    <SectionTitle
 
-              <View style={styles.dashboardCard}>
+                        title="Dashboard"
 
-                <Text style={styles.dashboardTitle}>
-                  Dashboard de Eventos
-                </Text>
+                    />
 
-                <View style={styles.row}>
-                  <Text>Total Eventos</Text>
-                  <Text>{stats.events}</Text>
-                </View>
+                    <DashboardGrid>
 
-                <View style={styles.row}>
-                  <Text>Participantes</Text>
-                  <Text>{stats.participants}</Text>
-                </View>
+                        <DashboardCard
+                            title="Eventos"
+                            value={stats.events}
+                            icon="calendar"
+                        />
 
-                <View style={styles.row}>
-                  <Text>Taxa de Presença</Text>
-                  <Text>{stats.attendance_rate}%</Text>
-                </View>
+                        <DashboardCard
+                            title="Participantes"
+                            value={stats.participants}
+                            icon="people"
+                        />
 
-              </View>
+                        <DashboardCard
+                            title="Presença"
+                            value={`${stats.attendance_rate}%`}
+                            icon="checkmark-circle"
+                        />
 
-            )}
+                    </DashboardGrid>
 
-            <View style={styles.searchBox}>
+                </>
 
-              <Ionicons
-                name="search"
-                size={20}
-                color="#64748b"
-              />
-
-              <TextInput
-                placeholder="Pesquisar evento..."
-                value={search}
-                onChangeText={handleSearch}
-                style={styles.input}
-              />
-
-            </View>
-
-          </>
+            )
 
         }
+
+        createButtonTitle="Novo Evento"
+
+        onCreate={() => router.push("/events/create")}
 
         renderItem={({ item }) => (
 
-          <TouchableOpacity
+            <EventCard
 
-            style={styles.card}
+                event={item}
 
-            onPress={() =>
-              router.push(`/events/${item.id}`)
-            }
-
-          >
-
-            <View
-              style={styles.cardHeader}
-            >
-
-              <Text style={styles.title}>
-
-                {item.title}
-
-              </Text>
-
-              <Ionicons
-                name="chevron-forward"
-                size={22}
-                color="#94a3b8"
-              />
-
-            </View>
-
-            <View style={styles.infoRow}>
-
-              <Ionicons
-                name="location"
-                size={16}
-                color="#2563eb"
-              />
-
-              <Text style={styles.infoText}>
-                {item.location}
-              </Text>
-
-            </View>
-
-            <View style={styles.infoRow}>
-
-              <Ionicons
-                name="calendar"
-                size={16}
-                color="#16a34a"
-              />
-
-              <Text style={styles.infoText}>
-                {item.start_date}
-              </Text>
-
-            </View>
-
-            <View style={styles.infoRow}>
-
-              <Ionicons
-                name="people"
-                size={16}
-                color="#f59e0b"
-              />
-
-              <Text style={styles.infoText}>
-                {item.participant_count} participantes
-              </Text>
-
-            </View>
-
-            <View
-              style={[
-                styles.status,
-
-                {
-                  backgroundColor:
-                    item.status === "Confirmado"
-                      ? "#dcfce7"
-                      : "#fee2e2",
-                }
-
-              ]}
-            >
-
-              <Text
-                style={{
-                  color:
-                    item.status === "Confirmado"
-                      ? "#15803d"
-                      : "#dc2626",
-                  fontWeight: "600",
-                }}
-              >
-
-                {item.status}
-
-              </Text>
-
-            </View>
-
-          </TouchableOpacity>
+            />
 
         )}
 
-      />
+    />
 
-    </SafeAreaView>
-
-  );
+);
 
 }
-
-const styles = StyleSheet.create({
-
-container:{
-flex:1,
-backgroundColor:"#f4f7fb",
-paddingHorizontal:20,
-},
-
-loading:{
-flex:1,
-justifyContent:"center",
-alignItems:"center",
-},
-
-dashboardCard:{
-backgroundColor:"#fff",
-padding:18,
-borderRadius:18,
-marginBottom:20,
-elevation:4,
-},
-
-dashboardTitle:{
-fontWeight:"bold",
-fontSize:18,
-marginBottom:15,
-color:"#1e293b",
-},
-
-row:{
-flexDirection:"row",
-justifyContent:"space-between",
-marginBottom:8,
-},
-
-searchBox:{
-backgroundColor:"#fff",
-borderRadius:15,
-paddingHorizontal:15,
-paddingVertical:12,
-flexDirection:"row",
-alignItems:"center",
-marginBottom:20,
-elevation:2,
-},
-
-input:{
-flex:1,
-marginLeft:10,
-},
-
-card:{
-backgroundColor:"#fff",
-padding:18,
-borderRadius:18,
-marginBottom:15,
-elevation:3,
-},
-
-cardHeader:{
-flexDirection:"row",
-justifyContent:"space-between",
-alignItems:"center",
-marginBottom:12,
-},
-
-title:{
-fontSize:18,
-fontWeight:"bold",
-color:"#1e293b",
-},
-
-infoRow:{
-flexDirection:"row",
-alignItems:"center",
-marginBottom:8,
-},
-
-infoText:{
-marginLeft:8,
-color:"#64748b",
-},
-
-status:{
-alignSelf:"flex-start",
-paddingHorizontal:12,
-paddingVertical:6,
-borderRadius:20,
-marginTop:10,
-}
-
-});

@@ -4,22 +4,16 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
-from finance.models import (
-    Expense,
-    FinancialGoal,
-)
-
+from finance.models import Expense, FinancialGoal
 from finance.serializers import DashboardGoalSerializer
 
-from members.models import (
-    Member,
-    Family,
-)
-
+from members.models import Member, Family
 from sacraments.models import Sacrament
 from contributions.models import Contribution
 from events.models import Event
 from groups.models import Group
+
+from dashboard.serializers import DashboardSerializer
 
 
 class SystemDashboardView(APIView):
@@ -28,48 +22,69 @@ class SystemDashboardView(APIView):
 
     def get(self, request):
 
-        total_contributions = (
+        members = Member.objects.count()
+        families = Family.objects.count()
+        sacraments = Sacrament.objects.count()
+        events = Event.objects.count()
+        groups = Group.objects.count()
+
+        income = (
             Contribution.objects.aggregate(
                 total=Sum("amount")
             )["total"] or 0
         )
 
-        total_expenses = (
+        expenses = (
             Expense.objects.aggregate(
                 total=Sum("amount")
             )["total"] or 0
         )
 
-        balance = (
-            total_contributions -
-            total_expenses
-        )
+        balance = income - expenses
 
         active_goals = FinancialGoal.objects.filter(
             active=True
         ).order_by("-created_at")
 
-        return Response({
+        current = (
+            members +
+            families +
+            sacraments +
+            events +
+            groups
+        )
 
-            "members": Member.objects.count(),
+        target = 100
 
-            "families": Family.objects.count(),
+        percent = round(
+            (current / target) * 100,
+            2
+        )if target else 0
+        data = {
+            "summary": {
+                "members": members,
+                "families": families,
+                "events": events,
+                "groups": groups,
+                "sacraments": sacraments,
+            },
 
-            "sacraments": Sacrament.objects.count(),
+            "finance": {
+                "income": income,
+                "expenses": expenses,
+                "balance": balance,
+            },
 
-            "contributions": total_contributions,
+            "parish_progress": {
+                "title": "Progresso da Paróquia",
+                "current": current,
+                "target": target,
+                "percent": percent,
+            },
 
-            "expenses": total_expenses,
+            "goals": active_goals,
+        }
 
-            "balance": balance,
+        serializer = DashboardSerializer(instance=data)
 
-            "events": Event.objects.count(),
-
-            "groups": Group.objects.count(),
-
-            "goals": DashboardGoalSerializer(
-                active_goals,
-                many=True
-            ).data,
-
-        })
+        return Response(serializer.data)

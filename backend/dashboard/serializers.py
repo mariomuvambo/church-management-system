@@ -1,34 +1,52 @@
-class GoalContributionSerializer(serializers.ModelSerializer):
+from rest_framework import serializers
 
-    class Meta:
-        model = GoalContribution
-        fields = "__all__"
+from finance.serializers import DashboardGoalSerializer
 
 
-class FinancialGoalSerializer(serializers.ModelSerializer):
+class DashboardSummarySerializer(serializers.Serializer):
 
-    progress = serializers.ReadOnlyField()
+    members = serializers.IntegerField()
 
-    contributions = GoalContributionSerializer(
-        many=True,
-        read_only=True
+    families = serializers.IntegerField()
+
+    events = serializers.IntegerField()
+
+    groups = serializers.IntegerField()
+
+    sacraments = serializers.IntegerField()
+
+
+class DashboardFinanceSerializer(serializers.Serializer):
+
+    income = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2
     )
 
-    class Meta:
-        model = FinancialGoal
-        fields = "__all__"
+    expenses = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
+
+    balance = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
 
 
-class DashboardGoalSerializer(serializers.ModelSerializer):
+class ParishProgressSerializer(serializers.Serializer):
 
-    progress = serializers.ReadOnlyField()
+    title = serializers.CharField()
 
-    class Meta:
-        model = FinancialGoal
-        fields = [
-            "id",
-            "title",
-            "target_amount",
-            "current_amount",
-            "progress",
-        ]
+    current = serializers.IntegerField()
+
+    target = serializers.IntegerField()
+
+    percent = serializers.FloatField()
+
+
+class DashboardSerializer(serializers.Serializer):
+    summary = DashboardSummarySerializer()
+    finance = DashboardFinanceSerializer()
+    parish_progress = ParishProgressSerializer()
+    goals = DashboardGoalSerializer(many=True)
