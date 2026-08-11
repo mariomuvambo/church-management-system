@@ -1,4 +1,4 @@
-from django.db.models import Sum
+from django.db.models import Count, Sum
 
 from ..models import Expense
 
@@ -7,13 +7,12 @@ from contributions.models import Contribution
 
 class ReportRepository:
 
-    def get_expenses(
+    def filter_expenses_by_period(
         self,
+        queryset,
         start_date=None,
         end_date=None
     ):
-
-        queryset = Expense.objects.all()
 
         if start_date:
 
@@ -29,13 +28,12 @@ class ReportRepository:
 
         return queryset
 
-    def get_contributions(
+    def filter_contributions_by_period(
         self,
+        queryset,
         start_date=None,
         end_date=None
     ):
-
-        queryset = Contribution.objects.all()
 
         if start_date:
 
@@ -50,6 +48,101 @@ class ReportRepository:
             )
 
         return queryset
+
+    def get_expenses(
+        self,
+        start_date=None,
+        end_date=None
+    ):
+
+        return self.filter_expenses_by_period(
+            Expense.objects.select_related(
+                "category"
+            ),
+            start_date,
+            end_date
+        )
+
+    def get_contributions(
+        self,
+        start_date=None,
+        end_date=None
+    ):
+
+        return self.filter_contributions_by_period(
+            Contribution.objects.select_related(
+                "member",
+                "category"
+            ),
+            start_date,
+            end_date
+        )
+
+    def get_expense_details(
+        self,
+        start_date=None,
+        end_date=None
+    ):
+
+        return self.get_expenses(
+            start_date,
+            end_date
+        ).order_by(
+            "-expense_date",
+            "-id"
+        )
+
+    def get_income_details(
+        self,
+        start_date=None,
+        end_date=None
+    ):
+
+        return self.get_contributions(
+            start_date,
+            end_date
+        ).order_by(
+            "-contribution_date",
+            "-id"
+        )
+
+    def get_expenses_by_category(
+        self,
+        start_date=None,
+        end_date=None
+    ):
+
+        return (
+            self.get_expenses(
+                start_date,
+                end_date
+            )
+            .values("category__name")
+            .annotate(
+                total=Sum("amount"),
+                transactions=Count("id")
+            )
+            .order_by("-total", "category__name")
+        )
+
+    def get_income_by_category(
+        self,
+        start_date=None,
+        end_date=None
+    ):
+
+        return (
+            self.get_contributions(
+                start_date,
+                end_date
+            )
+            .values("category__name")
+            .annotate(
+                total=Sum("amount"),
+                transactions=Count("id")
+            )
+            .order_by("-total", "category__name")
+        )
 
     def get_total_expenses(
         self,

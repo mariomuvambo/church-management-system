@@ -7,6 +7,7 @@ from .views import (
     ExpenseViewSet,
     GoalContributionViewSet,
     FinancialGoalViewSet,
+    FinancialReportDetailsView,
     FinancialReportView
 )
 
@@ -55,6 +56,12 @@ urlpatterns = [
         "reports/",
         FinancialReportView.as_view(),
         name="financial-report"
+    ),
+
+    path(
+        "reports/details/",
+        FinancialReportDetailsView.as_view(),
+        name="financial-report-details"
     )
 
 ]

@@ -157,3 +157,45 @@ class ReportService:
                 result.keys()
             )
         ]
+
+    @classmethod
+    def details(
+        cls,
+        start_date=None,
+        end_date=None
+    ):
+
+        return {
+            "income": cls.report_repository.get_income_details(
+                start_date,
+                end_date
+            ),
+            "expenses": cls.report_repository.get_expense_details(
+                start_date,
+                end_date
+            ),
+            "income_by_category": cls.category_totals(
+                cls.report_repository.get_income_by_category(
+                    start_date,
+                    end_date
+                )
+            ),
+            "expenses_by_category": cls.category_totals(
+                cls.report_repository.get_expenses_by_category(
+                    start_date,
+                    end_date
+                )
+            )
+        }
+
+    @staticmethod
+    def category_totals(items):
+
+        return [
+            {
+                "category": item["category__name"],
+                "total": float(item["total"]),
+                "transactions": item["transactions"]
+            }
+            for item in items
+        ]

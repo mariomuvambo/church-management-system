@@ -11,6 +11,7 @@ from .services.reports import (
 )
 
 from .serializers.reports import (
+    FinancialReportDetailsSerializer,
     FinancialReportSerializer
 )
 
@@ -253,6 +254,41 @@ class FinancialReportView(
         )
 
         serializer = FinancialReportSerializer(
+            data
+        )
+
+        return Response(
+            serializer.data
+        )
+
+
+class FinancialReportDetailsView(
+    APIView
+):
+
+    permission_classes = [
+        IsAuthenticated
+    ]
+
+    def get(
+        self,
+        request
+    ):
+
+        start_date = request.query_params.get(
+            "start_date"
+        )
+
+        end_date = request.query_params.get(
+            "end_date"
+        )
+
+        data = ReportService.details(
+            start_date=start_date,
+            end_date=end_date
+        )
+
+        serializer = FinancialReportDetailsSerializer(
             data
         )
 
