@@ -65,37 +65,25 @@ export default function FinancialReportScreen() {
     loadData();
   }, [month, year]);
 
-  async function loadData() {
+ async function loadData() {
+  try {
+    const [
+      reportData,
+      monthlyData,
+    ] = await Promise.all([
+      getFinancialReport(String(month), String(year)),
+      getMonthlySummary(),
+    ]);
 
-    try {
+    setReport(reportData);
+    setMonthly(monthlyData);
 
-      const [
-        reportData,
-        monthlyData,
-        goalsData,
-      ] = await Promise.all([
-        getFinancialReport(month, year),
-        getMonthlySummary(),
-        getGoals(),
-      ]);
-
-      setReport(reportData);
-
-      setMonthly(monthlyData);
-
-      setGoals(goalsData);
-
-    } catch (error) {
-
-      console.log(error);
-
-    } finally {
-
-      setLoading(false);
-
-    }
-
+  } catch (error) {
+    console.log(error);
+  } finally {
+    setLoading(false);
   }
+}
 
   if (loading) {
 

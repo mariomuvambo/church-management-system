@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { FlatList } from "react-native";
-
+import { Ionicons } from "@expo/vector-icons";
 import PageContainer from "../layout/PageContainer";
 import AppHeader from "../layout/AppHeader";
 import SearchInput from "../forms/SearchInput";
@@ -9,30 +9,28 @@ import EmptyState from "../layout/EmptyState";
 import PrimaryButton from "../forms/PrimaryButton";
 
 type Props<T> = {
+  title: string;
+  subtitle?: string;
+  icon?: keyof typeof Ionicons.glyphMap;
+  loading?: boolean;
 
-    title: string;
-    subtitle?: string;
-    icon: any;
+  data: T[];
 
-    data: T[];
+  search?: string;
+  onSearch?: (text: string) => void | Promise<void>;
+  searchPlaceholder?: string;
 
-    loading: boolean;
+  emptyTitle?: string;
+  emptySubtitle?: string;
+  emptyIcon?: string;
 
-    search: string;
+  keyExtractor?: (item: T) => string;
+  renderItem: ({ item }: { item: T }) => React.ReactElement;
 
-    onSearch: (text: string) => void;
+  headerComponent?: React.ReactNode;
 
-    renderItem: any;
-
-    emptyTitle?: string;
-    emptySubtitle?: string;
-
-    headerComponent?: ReactNode;
-
-    createButtonTitle?: string;
-
-    onCreate?: () => void;
-
+  createButtonTitle?: string;
+  onCreate?: () => void;
 };
 
 export default function CrudScreen<T>({
@@ -49,7 +47,11 @@ export default function CrudScreen<T>({
 
     onSearch,
 
+    searchPlaceholder,
+
     renderItem,
+
+   
 
     headerComponent,
 
@@ -84,15 +86,13 @@ export default function CrudScreen<T>({
 
             {headerComponent}
 
+           {search !== undefined && onSearch && (
             <SearchInput
-
-                placeholder={`Pesquisar ${title.toLowerCase()}...`}
-
                 value={search}
-
                 onChangeText={onSearch}
-
+                placeholder={searchPlaceholder || "Pesquisar..."}
             />
+            )}
 
             {createButtonTitle && onCreate && (
 

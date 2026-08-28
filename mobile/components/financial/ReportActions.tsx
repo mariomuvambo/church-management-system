@@ -1,10 +1,6 @@
-import React from "react";
-
 import {
-
-View,
-StyleSheet,
-
+  View,
+  StyleSheet,
 } from "react-native";
 
 import { router } from "expo-router";
@@ -13,54 +9,45 @@ import PrimaryButton from "../forms/PrimaryButton";
 
 import { generateFinancialPDF } from "../../services/pdfReport";
 
-type Props={
-
-report:any;
-
+type Props = {
+  report: any;
 };
 
 export default function ReportActions({
+  report,
+}: Props) {
+  return (
+    <View style={styles.container}>
 
-report,
+      <PrimaryButton
+        title="🎯 Metas Financeiras"
+        onPress={() =>
+          router.push("/finance/goals")
+        }
+      />
 
-}:Props){
+      <View style={styles.spacing} />
 
-return(
+      <PrimaryButton
+        title="📄 Exportar PDF"
+        variant="danger"
+        onPress={() =>
+          generateFinancialPDF(report)
+        }
+      />
 
-<View style={styles.container}>
-
-<PrimaryButton
-
-title="🎯 Metas Financeiras"
-
-onPress={()=>router.push("/finance/goals")}
-
-/>
-
-<View style={{height:12}}/>
-
-<PrimaryButton
-
-title="📄 Exportar PDF"
-
-variant="danger"
-
-onPress={()=>generateFinancialPDF(report)}
-
-/>
-
-</View>
-
-);
-
+    </View>
+  );
 }
 
-const styles=StyleSheet.create({
+const styles = StyleSheet.create({
 
-container:{
+  container: {
+    marginBottom: 20,
+  },
 
-marginBottom:20,
-
-}
+  spacing: {
+    height: 12,
+  },
 
 });

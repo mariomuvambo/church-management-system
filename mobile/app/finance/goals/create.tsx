@@ -61,8 +61,6 @@ export default function CreateGoalScreen() {
         target_amount:
           Number(targetAmount),
 
-        current_amount: 0,
-
         active,
 
       });

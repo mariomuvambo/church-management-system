@@ -1,19 +1,57 @@
 import api from "./http";
 
-export const getFinancialReport = async (
-  month?: number,
-  year?: number
-) => {
+import type {
+  FinancialReport,
+  FinancialReportDetails,
+  ReportFilters,
+} from "../types/reports";
 
-  let url =
-    "/finance/expenses/dashboard/";
 
-  if (month && year) {
-    url += `?month=${month}&year=${year}`;
-  }
+function buildReportParams(
+  filters: ReportFilters
+) {
+  return {
+    ...(filters.start_date && {
+      start_date: filters.start_date,
+    }),
 
-  const response =
-    await api.get(url);
+    ...(filters.end_date && {
+      end_date: filters.end_date,
+    }),
+  };
+}
+
+
+export async function getFinancialReport(
+  startDate?: string,
+  endDate?: string
+): Promise<FinancialReport> {
+
+  const response = await api.get<FinancialReport>(
+    "/finance/reports/",
+    {
+      params: buildReportParams({
+        start_date: startDate,
+        end_date: endDate,
+      }),
+    }
+  );
 
   return response.data;
-};
+}
+
+
+export async function getFinancialReportDetails(
+  filters: ReportFilters = {}
+): Promise<FinancialReportDetails> {
+
+  const response =
+    await api.get<FinancialReportDetails>(
+      "/finance/reports/details/",
+      {
+        params: buildReportParams(filters),
+      }
+    );
+
+  return response.data;
+}

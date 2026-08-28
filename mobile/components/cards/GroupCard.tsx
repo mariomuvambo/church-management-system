@@ -62,11 +62,7 @@ export default function GroupCard({
 
             />
 
-            <StatusBadge
-
-                active={group.active}
-
-            />
+            <StatusBadge status={group.status} />
 
         </Card>
 

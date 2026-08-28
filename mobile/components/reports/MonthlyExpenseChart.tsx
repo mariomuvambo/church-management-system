@@ -68,6 +68,7 @@ export default function MonthlyExpenseChart({
 
 
     yAxisLabel=""
+    yAxisSuffix=" MT"
 
 
     chartConfig={{

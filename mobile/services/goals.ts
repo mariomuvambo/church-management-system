@@ -1,58 +1,75 @@
 import api from "./http";
 
-export const getGoals = async () => {
+import type {
+  FinancialGoal,
+  CreateFinancialGoalData,
+  UpdateFinancialGoalData,
+  GoalContribution,
+  CreateGoalContributionData,
+} from "../types/finance";
 
-  const response =
-    await api.get(
-      "/finance/goals/"
-    );
+export async function getGoals(): Promise<FinancialGoal[]> {
+
+  const response = await api.get<FinancialGoal[]>(
+    "/finance/goals/"
+  );
 
   return response.data;
-};
+}
 
-export const getGoalById = async (
+export async function getGoalById(
   id: number
-  ) => {
-    const response = await api.get(
-      `/finance/goals/${id}/`
-    );
+): Promise<FinancialGoal> {
 
-    return response.data;
-};
-
-
-export const createGoal = async (
-  data: any
-) => {
-
-  const response =
-    await api.post(
-      "/finance/goals/",
-      data
-    );
+  const response = await api.get<FinancialGoal>(
+    `/finance/goals/${id}/`
+  );
 
   return response.data;
-};
+}
 
-export const updateGoal = async (
+export async function createGoal(
+  data: CreateFinancialGoalData
+): Promise<FinancialGoal> {
+
+  const response = await api.post<FinancialGoal>(
+    "/finance/goals/",
+    data
+  );
+
+  return response.data;
+}
+
+export async function updateGoal(
   id: number,
-  data: any
-) => {
+  data: UpdateFinancialGoalData
+): Promise<FinancialGoal> {
 
-  const response =
-    await api.patch(
-      `/finance/goals/${id}/`,
-      data
-    );
+  const response = await api.patch<FinancialGoal>(
+    `/finance/goals/${id}/`,
+    data
+  );
 
   return response.data;
-};
+}
 
-export const deleteGoal = async (
+export async function deleteGoal(
   id: number
-) => {
+): Promise<void> {
 
   await api.delete(
     `/finance/goals/${id}/`
   );
-};
+}
+
+export async function createGoalContribution(
+  data: CreateGoalContributionData
+): Promise<GoalContribution> {
+
+  const response = await api.post<GoalContribution>(
+    "/finance/goal-contributions/",
+    data
+  );
+
+  return response.data;
+}

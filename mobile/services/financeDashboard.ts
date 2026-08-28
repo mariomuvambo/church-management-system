@@ -1,12 +1,23 @@
 import api from "./http";
 
-export const getFinanceDashboard =
-  async () => {
+import type {
+  FinanceDashboard,
+} from "../types/finance";
 
-    const response =
-      await api.get(
-        "/finance/expenses/dashboard/"
-      );
+export async function getFinanceDashboard(
+  month?: number,
+  year?: number
+): Promise<FinanceDashboard> {
 
-    return response.data;
-  };
+  const response = await api.get<FinanceDashboard>(
+    "/finance/expenses/dashboard/",
+    {
+      params: {
+        ...(month !== undefined && { month }),
+        ...(year !== undefined && { year }),
+      },
+    }
+  );
+
+  return response.data;
+}

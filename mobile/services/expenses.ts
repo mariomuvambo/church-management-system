@@ -1,53 +1,61 @@
 import api from "./http";
 
-export const getExpenses =
-  async () => {
+import type {
+  Expense,
+  CreateExpenseData,
+  UpdateExpenseData,
+} from "../types/finance";
 
-    const response =
-      await api.get(
-        "/finance/expenses/"
-      );
+export async function getExpenses(): Promise<Expense[]> {
 
-    return response.data;
-  };
+  const response = await api.get<Expense[]>(
+    "/finance/expenses/"
+  );
 
-export const getExpense =
-  async (id: number) => {
+  return response.data;
+}
 
-    const response =
-      await api.get(
-        `/finance/expenses/${id}/`
-      );
+export async function getExpense(
+  id: number
+): Promise<Expense> {
 
-    return response.data;
-  };
+  const response = await api.get<Expense>(
+    `/finance/expenses/${id}/`
+  );
 
-export const createExpense =
-  async (data: any) => {
+  return response.data;
+}
 
-    const response =
-      await api.post(
-        "/finance/expenses/",
-        data
-      );
+export async function createExpense(
+  data: CreateExpenseData
+): Promise<Expense> {
 
-    return response.data;
-  };
+  const response = await api.post<Expense>(
+    "/finance/expenses/",
+    data
+  );
 
+  return response.data;
+}
 
+export async function updateExpense(
+  id: number,
+  data: UpdateExpenseData
+): Promise<Expense> {
 
-
-export const updateExpense = async (id: number, data: any) => {
-  const response = await api.patch(
+  const response = await api.patch<Expense>(
     `/finance/expenses/${id}/`,
     data
   );
-  return response.data;
-};
 
-export const deleteExpense = async (id: number) => {
-  const response = await api.delete(
+  return response.data;
+}
+
+export async function deleteExpense(
+  id: number
+): Promise<void> {
+
+  await api.delete(
     `/finance/expenses/${id}/`
   );
-  return response.data;
-};
+}

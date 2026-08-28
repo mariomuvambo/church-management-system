@@ -65,6 +65,7 @@ export default function ExpenseMonthlyChart({
       height={250}
       fromZero
       yAxisLabel=""
+      yAxisSuffix=" MT"
       chartConfig={{
         backgroundGradientFrom:
           Colors.white,

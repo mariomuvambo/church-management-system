@@ -40,7 +40,7 @@ export default function MemberCard({
 
         >
 
-            <Card style={styles.card}>
+            <Card>
 
                 <View style={styles.row}>
 
