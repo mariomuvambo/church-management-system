@@ -1,4 +1,16 @@
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState,
+} from "react";
+
+import {
+  Text,
+  TouchableOpacity,
+} from "react-native";
+
+import {
+  router,
+} from "expo-router";
 
 import CrudScreen from "../../components/common/CrudScreen";
 import DashboardGrid from "../../components/common/DashboardGrid";
@@ -54,37 +66,47 @@ export default function GroupsScreen() {
   };
 
   return (
+  <CrudScreen
+    loading={loading}
+    title="Grupos"
+    subtitle="Comunidades Paroquiais"
+    icon="people-circle"
+    data={groups}
+    emptyTitle="Nenhum grupo encontrado"
+    emptySubtitle="Ainda não existem grupos cadastrados."
+    renderItem={({ item }) => (
+      <GroupCard
+        group={item}
+      />
+    )}
+    headerComponent={
+      <>
+        <TouchableOpacity
+          onPress={() =>
+            router.push("/groups/create")
+          }
+          style={{
+            backgroundColor: "#2563eb",
+            paddingVertical: 12,
+            paddingHorizontal: 16,
+            borderRadius: 10,
+            marginBottom: 16,
+            alignItems: "center",
+          }}
+        >
+          <Text
+            style={{
+              color: "#ffffff",
+              fontSize: 16,
+              fontWeight: "700",
+            }}
+          >
+            + Novo grupo
+          </Text>
+        </TouchableOpacity>
 
-    <CrudScreen
-
-      loading={loading}
-
-      title="Grupos"
-
-      subtitle="Comunidades Paroquiais"
-
-      icon="people-circle"
-
-      data={groups}
-
-      emptyTitle="Nenhum grupo encontrado"
-
-      emptySubtitle="Ainda não existem grupos cadastrados."
-
-      renderItem={({ item }) => (
-
-        <GroupCard
-          group={item}
-        />
-
-      )}
-
-      headerComponent={
-
-        stats && (
-
+        {stats && (
           <DashboardGrid>
-
             <DashboardCard
               title="Grupos"
               value={stats.groups}
@@ -102,15 +124,11 @@ export default function GroupsScreen() {
               value={stats.leaders}
               icon="person"
             />
-
           </DashboardGrid>
-
-        )
-
-      }
-
-    />
-
-  );
+        )}
+      </>
+    }
+  />
+);
 
 }

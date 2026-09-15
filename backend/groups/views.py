@@ -1,4 +1,5 @@
 from rest_framework import generics
+from rest_framework.filters import SearchFilter
 from rest_framework.permissions import (
     IsAuthenticated
 )
@@ -15,11 +16,11 @@ from .serializers import (
     GroupMemberSerializer
 )
 
+
 #Grupos
 class GroupListCreateView(
     generics.ListCreateAPIView
 ):
-
     queryset = (
         Group.objects.all()
         .order_by("name")
@@ -29,6 +30,15 @@ class GroupListCreateView(
 
     permission_classes = [
         IsAuthenticated
+    ]
+
+    filter_backends = [
+        SearchFilter
+    ]
+
+    search_fields = [
+        "name",
+        "description",
     ]
 
 #detail de grupo
@@ -45,23 +55,33 @@ class GroupDetailView(
     ]
 
 #membros de grupo
+
+
 class GroupMemberListCreateView(
     generics.ListCreateAPIView
 ):
-
-    queryset = (
-        GroupMember.objects.all()
-        .order_by("-id")
-    )
-
-    serializer_class = (
-        GroupMemberSerializer
-    )
+    serializer_class = GroupMemberSerializer
 
     permission_classes = [
         IsAuthenticated
     ]
 
+    def get_queryset(self):
+        queryset = (
+            GroupMember.objects.all()
+            .order_by("-id")
+        )
+
+        group_id = self.request.query_params.get(
+            "group"
+        )
+
+        if group_id:
+            queryset = queryset.filter(
+                group_id=group_id
+            )
+
+        return queryset
 #actualizar participação do membro no grupo
 class GroupMemberDetailView(
     generics.RetrieveUpdateDestroyAPIView

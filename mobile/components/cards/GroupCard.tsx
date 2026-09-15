@@ -11,61 +11,39 @@ import InfoRow from "../common/InfoRow";
 import StatusBadge from "../common/StatusBadge";
 
 type Props = {
-
-    group:any;
-
+    group: any;
 };
 
 export default function GroupCard({
-
     group,
-
-}:Props){
-
-    return(
-
+}: Props) {
+    return (
         <Card
-
-            onPress={()=>
-
+            onPress={() =>
                 router.push(`/groups/${group.id}`)
-
             }
-
         >
 
             <Text
-
                 style={{
-
-                    fontSize:18,
-
-                    fontWeight:"700",
-
-                    marginBottom:12,
-
+                    fontSize: 18,
+                    fontWeight: "700",
+                    marginBottom: 12,
                 }}
-
             >
-
                 {group.name}
-
             </Text>
 
-            <InfoRow
-
+          <InfoRow
                 icon="people"
-
                 text={`${group.member_count} membros`}
-
                 color="#2563eb"
+                />
 
-            />
-
-            <StatusBadge status={group.status} />
+                <StatusBadge
+                status={group.active ? "Activo" : "Inactivo"}
+                />
 
         </Card>
-
     );
-
 }
