@@ -15,7 +15,6 @@ services:
       - postgres_data:/var/lib/postgresql/data
 
   backend:
-
     build: ./backend
 
     command: >
@@ -29,6 +28,13 @@ services:
 
     ports:
       - "8000:8000"
+
+    environment:
+      DB_NAME: church_management
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_HOST: db
+      DB_PORT: 5432
 
     depends_on:
       - db

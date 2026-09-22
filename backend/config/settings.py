@@ -30,7 +30,7 @@ DEBUG = True
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
-    "192.168.18.5",
+    "192.168.18.39",
 ]
 
 CORS_ALLOW_ALL_ORIGINS = True
