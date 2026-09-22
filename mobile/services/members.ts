@@ -11,15 +11,10 @@ export const getMembers =
     return response.data;
 };
 
-export const searchMembers =
-  async (
-    search: string
-  ) => {
-
-    const response =
-      await api.get(
-        `/members/?search=${search}`
-      );
+export const searchMembers = async (search: string) => {
+    const response = await api.get(
+        `/members/?search=${encodeURIComponent(search)}`
+    );
 
     return response.data;
 };

@@ -1,24 +1,27 @@
+import { useEffect, useState } from "react";
+
 import {
-    View,
+    Alert,
+    FlatList,
+    KeyboardAvoidingView,
+    Modal,
+    Platform,
+    Pressable,
+    ScrollView,
+    StyleSheet,
     Text,
     TextInput,
     TouchableOpacity,
-    ScrollView,
-    Alert,
-    StyleSheet,
+    View,
 } from "react-native";
 
-import {
-    useEffect,
-    useState,
-} from "react";
+import { Picker } from "@react-native-picker/picker";
 
-import {
-    router,
-} from "expo-router";
+import { router } from "expo-router";
 
 import {
     getMembers,
+    searchMembers,
 } from "../../services/members";
 
 import {
@@ -27,15 +30,27 @@ import {
 } from "../../services/sacraments";
 
 
+/* =========================================================
+   TYPES
+========================================================= */
+
 type Member = {
     id: number;
     member_code: string;
     first_name: string;
     last_name: string;
-    phone: string;
+    phone: string | null;
     active: boolean;
 };
 
+
+/* =========================================================
+   CONSTANTS
+========================================================= */
+
+const MAX_MEMBER_RESULTS = 10;
+
+const SEARCH_DEBOUNCE = 400;
 
 const sacramentTypes: {
     value: SacramentType;
@@ -60,154 +75,474 @@ const sacramentTypes: {
 ];
 
 
+/* =========================================================
+   HELPERS
+========================================================= */
+
+/**
+ * Converte:
+ *
+ * DD/MM/AAAA
+ *
+ * para:
+ *
+ * AAAA-MM-DD
+ *
+ * Retorna null quando a data é inválida.
+ */
+const convertDateToApiFormat = (
+    value: string
+): string | null => {
+
+    const parts = value.split("/");
+
+    if (parts.length !== 3) {
+        return null;
+    }
+
+    const [day, month, year] = parts;
+
+    if (
+        day.length !== 2 ||
+        month.length !== 2 ||
+        year.length !== 4
+    ) {
+        return null;
+    }
+
+    const dayNumber = Number(day);
+    const monthNumber = Number(month);
+    const yearNumber = Number(year);
+
+    if (
+        !Number.isInteger(dayNumber) ||
+        !Number.isInteger(monthNumber) ||
+        !Number.isInteger(yearNumber)
+    ) {
+        return null;
+    }
+
+    if (
+        monthNumber < 1 ||
+        monthNumber > 12 ||
+        dayNumber < 1 ||
+        dayNumber > 31
+    ) {
+        return null;
+    }
+
+    const date = new Date(
+        yearNumber,
+        monthNumber - 1,
+        dayNumber
+    );
+
+    /*
+     * O JavaScript corrige automaticamente datas inválidas.
+     *
+     * Exemplo:
+     * 31/02/2026
+     *
+     * vira março.
+     *
+     * Por isso verificamos novamente
+     * dia, mês e ano.
+     */
+    if (
+        date.getFullYear() !== yearNumber ||
+        date.getMonth() !== monthNumber - 1 ||
+        date.getDate() !== dayNumber
+    ) {
+        return null;
+    }
+
+    return `${year}-${month}-${day}`;
+};
+
+
+/**
+ * Aplica a máscara:
+ *
+ * DD/MM/AAAA
+ */
+const formatDateInput = (
+    value: string
+): string => {
+
+    const numbers = value
+        .replace(/\D/g, "")
+        .slice(0, 8);
+
+    if (numbers.length <= 2) {
+        return numbers;
+    }
+
+    if (numbers.length <= 4) {
+        return (
+            `${numbers.slice(0, 2)}/` +
+            `${numbers.slice(2)}`
+        );
+    }
+
+    return (
+        `${numbers.slice(0, 2)}/` +
+        `${numbers.slice(2, 4)}/` +
+        `${numbers.slice(4)}`
+    );
+};
+
+
+/* =========================================================
+   COMPONENT
+========================================================= */
+
 export default function CreateSacramentScreen() {
 
-    const [
-        members,
-        setMembers
-    ] = useState<Member[]>([]);
+    /* -----------------------------------------------------
+       MEMBER
+    ----------------------------------------------------- */
 
-    const [
-        selectedMember,
-        setSelectedMember
-    ] = useState<number | null>(null);
+    const [members, setMembers] =
+        useState<Member[]>([]);
 
-    const [
-        sacramentType,
-        setSacramentType
-    ] = useState<SacramentType>("BAPTISM");
+    const [selectedMember, setSelectedMember] =
+        useState<Member | null>(null);
 
-    const [
-        date,
-        setDate
-    ] = useState("");
+    const [memberSearch, setMemberSearch] =
+        useState("");
 
-    const [
-        celebrant,
-        setCelebrant
-    ] = useState("");
+    const [memberModalVisible, setMemberModalVisible] =
+        useState(false);
 
-    const [
-        book,
-        setBook
-    ] = useState("");
-
-    const [
-        page,
-        setPage
-    ] = useState("");
-
-    const [
-        number,
-        setNumber
-    ] = useState("");
-
-    const [
-        observations,
-        setObservations
-    ] = useState("");
-
-    const [
-        loading,
-        setLoading
-    ] = useState(false);
+    const [searchingMembers, setSearchingMembers] =
+        useState(false);
 
 
-    useEffect(() => {
-        loadMembers();
-    }, []);
+    /* -----------------------------------------------------
+       SACRAMENT
+    ----------------------------------------------------- */
+
+    const [sacramentType, setSacramentType] =
+        useState<SacramentType>("BAPTISM");
+
+    const [date, setDate] =
+        useState("");
+
+    const [celebrant, setCelebrant] =
+        useState("");
+
+    const [book, setBook] =
+        useState("");
+
+    const [page, setPage] =
+        useState("");
+
+    const [number, setNumber] =
+        useState("");
+
+    const [observations, setObservations] =
+        useState("");
 
 
-    const loadMembers = async () => {
+    /* -----------------------------------------------------
+       UI
+    ----------------------------------------------------- */
+
+    const [loading, setLoading] =
+        useState(false);
+
+
+    /* =====================================================
+       MEMBER FUNCTIONS
+    ===================================================== */
+
+    /**
+     * Carrega apenas alguns membros para mostrar
+     * inicialmente no selector.
+     */
+    const loadInitialMembers = async () => {
 
         try {
 
-            const data =
-                await getMembers();
+            setSearchingMembers(true);
 
-            setMembers(
-                data.filter(
-                    (member: Member) =>
-                        member.active
-                )
-            );
+            const data = await getMembers();
+
+            const activeMembers =
+                data
+                    .filter(
+                        (member: Member) =>
+                            member.active
+                    )
+                    .slice(
+                        0,
+                        MAX_MEMBER_RESULTS
+                    );
+
+            setMembers(activeMembers);
 
         } catch (error) {
 
-            console.log(error);
-
-            Alert.alert(
-                "Erro",
-                "Não foi possível carregar os membros."
+            console.log(
+                "Erro ao carregar membros:",
+                error
             );
+
+            setMembers([]);
+
+        } finally {
+
+            setSearchingMembers(false);
+
         }
     };
 
 
+    /**
+     * Abre o selector de membros.
+     */
+    const openMemberSelector = async () => {
+
+        setMemberSearch("");
+
+        setMemberModalVisible(true);
+
+        await loadInitialMembers();
+    };
+
+
+    /**
+     * Fecha o selector.
+     */
+    const closeMemberSelector = () => {
+
+        setMemberModalVisible(false);
+
+        setMemberSearch("");
+    };
+
+
+    /**
+     * Pesquisa membros.
+     *
+     * A pesquisa real é feita pelo backend.
+     */
+    const performMemberSearch = async (
+        value: string
+    ) => {
+
+        const search = value.trim();
+
+        if (!search) {
+
+            await loadInitialMembers();
+
+            return;
+        }
+
+        try {
+
+            setSearchingMembers(true);
+
+            const data =
+                await searchMembers(search);
+
+            const activeMembers =
+                data
+                    .filter(
+                        (member: Member) =>
+                            member.active
+                    )
+                    .slice(
+                        0,
+                        MAX_MEMBER_RESULTS
+                    );
+
+            setMembers(activeMembers);
+
+        } catch (error) {
+
+            console.log(
+                "Erro ao pesquisar membros:",
+                error
+            );
+
+            setMembers([]);
+
+        } finally {
+
+            setSearchingMembers(false);
+
+        }
+    };
+
+
+    /**
+     * Debounce da pesquisa.
+     *
+     * Evita fazer uma chamada à API
+     * a cada tecla digitada.
+     */
+    useEffect(() => {
+
+        if (!memberModalVisible) {
+            return;
+        }
+
+        const timer =
+            setTimeout(() => {
+
+                performMemberSearch(
+                    memberSearch
+                );
+
+            }, SEARCH_DEBOUNCE);
+
+        return () => {
+            clearTimeout(timer);
+        };
+
+    }, [
+        memberSearch,
+        memberModalVisible,
+    ]);
+
+
+    /**
+     * Seleciona um membro.
+     */
+    const handleSelectMember = (
+        member: Member
+    ) => {
+
+        setSelectedMember(member);
+
+        closeMemberSelector();
+    };
+
+
+    /**
+     * Remove o membro selecionado.
+     */
+    const clearSelectedMember = () => {
+
+        setSelectedMember(null);
+    };
+
+
+    /* =====================================================
+       DATE
+    ===================================================== */
+
+    const handleDateChange = (
+        value: string
+    ) => {
+
+        setDate(
+            formatDateInput(value)
+        );
+    };
+
+
+    /* =====================================================
+       CREATE
+    ===================================================== */
+
     const handleCreate = async () => {
+
+        if (loading) {
+            return;
+        }
+
+
+        /* ---------------------------------------------
+           MEMBER
+        --------------------------------------------- */
 
         if (!selectedMember) {
 
             Alert.alert(
-                "Validação",
-                "Selecione o membro."
+                "Membro obrigatório",
+                "Selecione o membro que receberá o sacramento."
             );
 
             return;
         }
 
 
-        if (!date.trim()) {
+        /* ---------------------------------------------
+           DATE
+        --------------------------------------------- */
+
+        const apiDate =
+            convertDateToApiFormat(date);
+
+        if (!apiDate) {
 
             Alert.alert(
-                "Validação",
-                "Informe a data do sacramento."
+                "Data inválida",
+                "Informe uma data válida no formato DD/MM/AAAA."
             );
 
             return;
         }
 
 
-        if (!celebrant.trim()) {
+        /* ---------------------------------------------
+           CELEBRANT
+        --------------------------------------------- */
+
+        const cleanCelebrant =
+            celebrant.trim();
+
+        if (!cleanCelebrant) {
 
             Alert.alert(
-                "Validação",
-                "Informe o celebrante."
+                "Celebrante obrigatório",
+                "Informe o nome do celebrante."
             );
 
             return;
         }
 
 
-        setLoading(true);
-
+        /* ---------------------------------------------
+           API
+        --------------------------------------------- */
 
         try {
 
+            setLoading(true);
+
             await createSacrament({
 
-                member: selectedMember,
+                member:
+                    selectedMember.id,
 
                 sacrament_type:
                     sacramentType,
 
                 date:
-                    date.trim(),
+                    apiDate,
 
                 celebrant:
-                    celebrant.trim(),
+                    cleanCelebrant,
 
                 book:
-                    book.trim(),
+                    book.trim() ||
+                    undefined,
 
                 page:
-                    page.trim(),
+                    page.trim() ||
+                    undefined,
 
                 number:
-                    number.trim(),
+                    number.trim() ||
+                    undefined,
 
                 observations:
-                    observations.trim(),
+                    observations.trim() ||
+                    undefined,
             });
 
 
@@ -217,17 +552,18 @@ export default function CreateSacramentScreen() {
                 [
                     {
                         text: "OK",
-                        onPress: () => {
-                            router.back();
-                        },
+                        onPress: () =>
+                            router.back(),
                     },
                 ]
             );
 
-
         } catch (error) {
 
-            console.log(error);
+            console.log(
+                "Erro ao criar sacramento:",
+                error
+            );
 
             Alert.alert(
                 "Erro",
@@ -241,392 +577,963 @@ export default function CreateSacramentScreen() {
     };
 
 
+    /* =====================================================
+       RENDER
+    ===================================================== */
+
     return (
 
-        <ScrollView
-            contentContainerStyle={
-                styles.container
+        <KeyboardAvoidingView
+            style={styles.container}
+            behavior={
+                Platform.OS === "ios"
+                    ? "padding"
+                    : undefined
             }
         >
 
-            <Text
-                style={styles.title}
+            <ScrollView
+                contentContainerStyle={
+                    styles.content
+                }
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
             >
-                Novo Sacramento
-            </Text>
 
+                {/* =========================================
+                    HEADER
+                ========================================= */}
 
-            <Text
-                style={styles.subtitle}
-            >
-                Registar novo sacramento
-            </Text>
+                <View style={styles.header}>
 
-
-            {/* MEMBRO */}
-
-            <Text
-                style={styles.label}
-            >
-                Membro
-            </Text>
-
-
-            {members.map((member) => (
-
-                <TouchableOpacity
-                    key={member.id}
-                    style={[
-                        styles.memberOption,
-
-                        selectedMember === member.id &&
-                            styles.memberOptionSelected,
-                    ]}
-                    onPress={() =>
-                        setSelectedMember(member.id)
-                    }
-                >
-
-                    <Text
-                        style={[
-                            styles.memberText,
-
-                            selectedMember === member.id &&
-                                styles.memberTextSelected,
-                        ]}
-                    >
-                        {member.first_name}{" "}
-                        {member.last_name}
+                    <Text style={styles.title}>
+                        Novo Sacramento
                     </Text>
 
-                    <Text
-                        style={styles.memberCode}
-                    >
-                        {member.member_code}
+                    <Text style={styles.subtitle}>
+                        Registe um novo sacramento
                     </Text>
 
-                </TouchableOpacity>
-
-            ))}
+                </View>
 
 
-            {/* TIPO */}
+                {/* =========================================
+                    MEMBRO
+                ========================================= */}
 
-            <Text
-                style={styles.label}
-            >
-                Tipo de Sacramento
-            </Text>
+                <View style={styles.section}>
 
-
-            <View
-                style={styles.typeContainer}
-            >
-
-                {sacramentTypes.map((type) => (
+                    <Text style={styles.label}>
+                        Membro
+                    </Text>
 
                     <TouchableOpacity
-                        key={type.value}
-                        style={[
-                            styles.typeButton,
-
-                            sacramentType === type.value &&
-                                styles.typeButtonSelected,
-                        ]}
-                        onPress={() =>
-                            setSacramentType(
-                                type.value
-                            )
+                        style={styles.selectButton}
+                        onPress={
+                            openMemberSelector
                         }
                     >
 
-                        <Text
-                            style={[
-                                styles.typeText,
-
-                                sacramentType === type.value &&
-                                    styles.typeTextSelected,
-                            ]}
+                        <View
+                            style={
+                                styles.selectContent
+                            }
                         >
-                            {type.label}
+
+                            {selectedMember ? (
+
+                                <>
+                                    <Text
+                                        style={
+                                            styles.selectText
+                                        }
+                                    >
+                                        {
+                                            selectedMember.first_name
+                                        }{" "}
+                                        {
+                                            selectedMember.last_name
+                                        }
+                                    </Text>
+
+                                    <Text
+                                        style={
+                                            styles.selectSecondaryText
+                                        }
+                                    >
+                                        {
+                                            selectedMember.member_code
+                                        }
+                                    </Text>
+                                </>
+
+                            ) : (
+
+                                <Text
+                                    style={
+                                        styles.placeholderText
+                                    }
+                                >
+                                    Selecionar membro
+                                </Text>
+
+                            )}
+
+                        </View>
+
+                        <Text
+                            style={
+                                styles.selectArrow
+                            }
+                        >
+                            ▼
                         </Text>
 
                     </TouchableOpacity>
 
-                ))}
 
-            </View>
+                    {selectedMember && (
 
+                        <TouchableOpacity
+                            style={
+                                styles.clearMemberButton
+                            }
+                            onPress={
+                                clearSelectedMember
+                            }
+                        >
 
-            {/* DATA */}
+                            <Text
+                                style={
+                                    styles.clearMemberText
+                                }
+                            >
+                                Alterar membro
+                            </Text>
 
-            <Text
-                style={styles.label}
-            >
-                Data
-            </Text>
+                        </TouchableOpacity>
 
+                    )}
 
-            <TextInput
-                style={styles.input}
-                placeholder="AAAA-MM-DD"
-                value={date}
-                onChangeText={setDate}
-            />
-
-
-            {/* CELEBRANTE */}
-
-            <Text
-                style={styles.label}
-            >
-                Celebrante
-            </Text>
+                </View>
 
 
-            <TextInput
-                style={styles.input}
-                placeholder="Nome do celebrante"
-                value={celebrant}
-                onChangeText={setCelebrant}
-            />
+                {/* =========================================
+                    TIPO
+                ========================================= */}
+
+                <View style={styles.section}>
+
+                    <Text style={styles.label}>
+                        Tipo de Sacramento
+                    </Text>
+
+                    <View
+                        style={
+                            styles.pickerContainer
+                        }
+                    >
+
+                        <Picker
+                            selectedValue={
+                                sacramentType
+                            }
+                            onValueChange={(
+                                value: SacramentType
+                            ) =>
+                                setSacramentType(
+                                    value
+                                )
+                            }
+                        >
+
+                            {sacramentTypes.map(
+                                (type) => (
+
+                                    <Picker.Item
+                                        key={
+                                            type.value
+                                        }
+                                        label={
+                                            type.label
+                                        }
+                                        value={
+                                            type.value
+                                        }
+                                    />
+
+                                )
+                            )}
+
+                        </Picker>
+
+                    </View>
+
+                </View>
 
 
-            {/* LIVRO */}
+                {/* =========================================
+                    DATA
+                ========================================= */}
 
-            <Text
-                style={styles.label}
-            >
-                Livro
-            </Text>
+                <View style={styles.section}>
 
+                    <Text style={styles.label}>
+                        Data do Sacramento
+                    </Text>
 
-            <TextInput
-                style={styles.input}
-                placeholder="Número do livro"
-                value={book}
-                onChangeText={setBook}
-            />
+                    <TextInput
+                        value={date}
+                        onChangeText={
+                            handleDateChange
+                        }
+                        placeholder="DD/MM/AAAA"
+                        placeholderTextColor="#9ca3af"
+                        style={styles.input}
+                        keyboardType="number-pad"
+                        maxLength={10}
+                    />
 
+                    <Text
+                        style={
+                            styles.inputHint
+                        }
+                    >
+                        Formato: DD/MM/AAAA
+                    </Text>
 
-            {/* PÁGINA */}
-
-            <Text
-                style={styles.label}
-            >
-                Página
-            </Text>
-
-
-            <TextInput
-                style={styles.input}
-                placeholder="Número da página"
-                value={page}
-                onChangeText={setPage}
-            />
-
-
-            {/* NÚMERO */}
-
-            <Text
-                style={styles.label}
-            >
-                Número do Registo
-            </Text>
+                </View>
 
 
-            <TextInput
-                style={styles.input}
-                placeholder="Número"
-                value={number}
-                onChangeText={setNumber}
-            />
+                {/* =========================================
+                    CELEBRANTE
+                ========================================= */}
+
+                <View style={styles.section}>
+
+                    <Text style={styles.label}>
+                        Celebrante
+                    </Text>
+
+                    <TextInput
+                        value={celebrant}
+                        onChangeText={
+                            setCelebrant
+                        }
+                        placeholder="Nome do celebrante"
+                        placeholderTextColor="#9ca3af"
+                        style={styles.input}
+                        autoCapitalize="words"
+                    />
+
+                </View>
 
 
-            {/* OBSERVAÇÕES */}
+                {/* =========================================
+                    DADOS DO REGISTO
+                ========================================= */}
 
-            <Text
-                style={styles.label}
-            >
-                Observações
-            </Text>
+                <View style={styles.section}>
 
+                    <Text style={styles.sectionTitle}>
+                        Dados do Registo
+                    </Text>
 
-            <TextInput
-                style={[
-                    styles.input,
-                    styles.textArea,
-                ]}
-                placeholder="Observações adicionais"
-                value={observations}
-                onChangeText={setObservations}
-                multiline
-                numberOfLines={4}
-            />
+                    <TextInput
+                        value={book}
+                        onChangeText={setBook}
+                        placeholder="Livro"
+                        placeholderTextColor="#9ca3af"
+                        style={styles.input}
+                    />
 
+                    <TextInput
+                        value={page}
+                        onChangeText={setPage}
+                        placeholder="Página"
+                        placeholderTextColor="#9ca3af"
+                        style={styles.input}
+                        keyboardType="numeric"
+                    />
 
-            {/* BOTÃO */}
+                    <TextInput
+                        value={number}
+                        onChangeText={setNumber}
+                        placeholder="Número"
+                        placeholderTextColor="#9ca3af"
+                        style={styles.input}
+                        keyboardType="numeric"
+                    />
 
-            <TouchableOpacity
-                style={styles.saveButton}
-                onPress={handleCreate}
-                disabled={loading}
-            >
-
-                <Text
-                    style={styles.saveButtonText}
-                >
-                    {loading
-                        ? "A guardar..."
-                        : "Guardar Sacramento"}
-                </Text>
-
-            </TouchableOpacity>
+                </View>
 
 
-            <TouchableOpacity
-                style={styles.cancelButton}
-                onPress={() =>
-                    router.back()
+                {/* =========================================
+                    OBSERVAÇÕES
+                ========================================= */}
+
+                <View style={styles.section}>
+
+                    <Text style={styles.label}>
+                        Observações
+                    </Text>
+
+                    <TextInput
+                        value={observations}
+                        onChangeText={
+                            setObservations
+                        }
+                        placeholder="Observações adicionais..."
+                        placeholderTextColor="#9ca3af"
+                        style={[
+                            styles.input,
+                            styles.textArea,
+                        ]}
+                        multiline
+                        textAlignVertical="top"
+                    />
+
+                </View>
+
+
+                {/* =========================================
+                    ACTIONS
+                ========================================= */}
+
+                <View style={styles.actions}>
+
+                    <TouchableOpacity
+                        style={
+                            styles.cancelButton
+                        }
+                        onPress={() =>
+                            router.back()
+                        }
+                        disabled={loading}
+                    >
+
+                        <Text
+                            style={
+                                styles.cancelButtonText
+                            }
+                        >
+                            Cancelar
+                        </Text>
+
+                    </TouchableOpacity>
+
+
+                    <TouchableOpacity
+                        style={[
+                            styles.saveButton,
+                            loading &&
+                                styles.saveButtonDisabled,
+                        ]}
+                        onPress={
+                            handleCreate
+                        }
+                        disabled={loading}
+                    >
+
+                        <Text
+                            style={
+                                styles.saveButtonText
+                            }
+                        >
+                            {loading
+                                ? "A guardar..."
+                                : "Guardar Sacramento"}
+                        </Text>
+
+                    </TouchableOpacity>
+
+                </View>
+
+            </ScrollView>
+
+
+            {/* =============================================
+                MEMBER SELECT MODAL
+            ============================================= */}
+
+            <Modal
+                visible={
+                    memberModalVisible
+                }
+                transparent
+                animationType="slide"
+                onRequestClose={
+                    closeMemberSelector
                 }
             >
 
-                <Text
-                    style={styles.cancelButtonText}
+                <View
+                    style={
+                        styles.modalOverlay
+                    }
                 >
-                    Cancelar
-                </Text>
 
-            </TouchableOpacity>
+                    <View
+                        style={
+                            styles.memberModal
+                        }
+                    >
 
-        </ScrollView>
+                        {/* MODAL HEADER */}
+
+                        <View
+                            style={
+                                styles.modalHeader
+                            }
+                        >
+
+                            <View
+                                style={
+                                    styles.modalHeaderText
+                                }
+                            >
+
+                                <Text
+                                    style={
+                                        styles.modalTitle
+                                    }
+                                >
+                                    Selecionar membro
+                                </Text>
+
+                                <Text
+                                    style={
+                                        styles.modalSubtitle
+                                    }
+                                >
+                                    Pesquise pelo nome ou código
+                                </Text>
+
+                            </View>
+
+
+                            <Pressable
+                                onPress={
+                                    closeMemberSelector
+                                }
+                                style={
+                                    styles.closeButton
+                                }
+                            >
+
+                                <Text
+                                    style={
+                                        styles.closeButtonText
+                                    }
+                                >
+                                    ×
+                                </Text>
+
+                            </Pressable>
+
+                        </View>
+
+
+                        {/* SEARCH */}
+
+                        <TextInput
+                            value={
+                                memberSearch
+                            }
+                            onChangeText={
+                                setMemberSearch
+                            }
+                            placeholder="Pesquisar membro..."
+                            placeholderTextColor="#9ca3af"
+                            style={
+                                styles.modalSearch
+                            }
+                            autoFocus
+                            autoCapitalize="words"
+                        />
+
+
+                        {/* RESULTS */}
+
+                        {searchingMembers ? (
+
+                            <View
+                                style={
+                                    styles.modalMessageContainer
+                                }
+                            >
+
+                                <Text
+                                    style={
+                                        styles.modalMessage
+                                    }
+                                >
+                                    A pesquisar...
+                                </Text>
+
+                            </View>
+
+                        ) : (
+
+                            <FlatList
+                                data={members}
+                                keyExtractor={(
+                                    item
+                                ) =>
+                                    item.id.toString()
+                                }
+                                keyboardShouldPersistTaps="handled"
+                                showsVerticalScrollIndicator={
+                                    false
+                                }
+                                ListEmptyComponent={
+
+                                    <View
+                                        style={
+                                            styles.modalMessageContainer
+                                        }
+                                    >
+
+                                        <Text
+                                            style={
+                                                styles.modalMessage
+                                            }
+                                        >
+                                            {memberSearch.trim()
+                                                ? "Nenhum membro encontrado."
+                                                : "Nenhum membro disponível."}
+                                        </Text>
+
+                                    </View>
+                                }
+                                renderItem={({
+                                    item,
+                                }) => (
+
+                                    <TouchableOpacity
+                                        style={
+                                            styles.memberOption
+                                        }
+                                        onPress={() =>
+                                            handleSelectMember(
+                                                item
+                                            )
+                                        }
+                                    >
+
+                                        <View
+                                            style={
+                                                styles.memberAvatar
+                                            }
+                                        >
+
+                                            <Text
+                                                style={
+                                                    styles.memberAvatarText
+                                                }
+                                            >
+                                                {item.first_name
+                                                    .charAt(0)
+                                                    .toUpperCase()}
+                                            </Text>
+
+                                        </View>
+
+
+                                        <View
+                                            style={
+                                                styles.memberInfo
+                                            }
+                                        >
+
+                                            <Text
+                                                style={
+                                                    styles.memberName
+                                                }
+                                            >
+                                                {
+                                                    item.first_name
+                                                }{" "}
+                                                {
+                                                    item.last_name
+                                                }
+                                            </Text>
+
+                                            <Text
+                                                style={
+                                                    styles.memberCode
+                                                }
+                                            >
+                                                {
+                                                    item.member_code
+                                                }
+                                            </Text>
+
+                                        </View>
+
+
+                                        <Text
+                                            style={
+                                                styles.memberArrow
+                                            }
+                                        >
+                                            ›
+                                        </Text>
+
+                                    </TouchableOpacity>
+
+                                )}
+                            />
+
+                        )}
+
+                    </View>
+
+                </View>
+
+            </Modal>
+
+        </KeyboardAvoidingView>
     );
 }
 
 
+/* =========================================================
+   STYLES
+========================================================= */
+
 const styles = StyleSheet.create({
 
     container: {
+        flex: 1,
+        backgroundColor: "#f8fafc",
+    },
+
+    content: {
         padding: 20,
-        paddingBottom: 40,
+        paddingBottom: 50,
+    },
+
+
+    /* ---------------------------------------------
+       HEADER
+    --------------------------------------------- */
+
+    header: {
+        marginBottom: 28,
     },
 
     title: {
-        fontSize: 24,
-        fontWeight: "bold",
-        marginBottom: 5,
+        fontSize: 28,
+        fontWeight: "700",
+        color: "#111827",
     },
 
     subtitle: {
-        fontSize: 14,
-        color: "#64748b",
-        marginBottom: 25,
+        marginTop: 5,
+        fontSize: 15,
+        color: "#6b7280",
+    },
+
+
+    /* ---------------------------------------------
+       SECTIONS
+    --------------------------------------------- */
+
+    section: {
+        marginBottom: 22,
     },
 
     label: {
-        fontSize: 14,
-        fontWeight: "600",
         marginBottom: 8,
-        marginTop: 15,
+        fontSize: 15,
+        fontWeight: "600",
+        color: "#374151",
     },
 
-    input: {
-        borderWidth: 1,
-        borderColor: "#cbd5e1",
-        borderRadius: 10,
+    sectionTitle: {
+        marginBottom: 10,
+        fontSize: 16,
+        fontWeight: "700",
+        color: "#111827",
+    },
+
+
+    /* ---------------------------------------------
+       SELECT
+    --------------------------------------------- */
+
+    selectButton: {
+        minHeight: 52,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
         paddingHorizontal: 14,
-        paddingVertical: 12,
+        borderWidth: 1,
+        borderColor: "#d1d5db",
+        borderRadius: 10,
+        backgroundColor: "#ffffff",
+    },
+
+    selectContent: {
+        flex: 1,
+    },
+
+    selectText: {
         fontSize: 15,
-        backgroundColor: "#fff",
+        fontWeight: "500",
+        color: "#111827",
+    },
+
+    placeholderText: {
+        fontSize: 15,
+        color: "#9ca3af",
+    },
+
+    selectSecondaryText: {
+        marginTop: 3,
+        fontSize: 12,
+        color: "#6b7280",
+    },
+
+    selectArrow: {
+        marginLeft: 10,
+        fontSize: 12,
+        color: "#6b7280",
+    },
+
+    clearMemberButton: {
+        alignSelf: "flex-end",
+        marginTop: 6,
+    },
+
+    clearMemberText: {
+        fontSize: 13,
+        fontWeight: "600",
+        color: "#2563eb",
+    },
+
+
+    /* ---------------------------------------------
+       PICKER
+    --------------------------------------------- */
+
+    pickerContainer: {
+        overflow: "hidden",
+        borderWidth: 1,
+        borderColor: "#d1d5db",
+        borderRadius: 10,
+        backgroundColor: "#ffffff",
+    },
+
+
+    /* ---------------------------------------------
+       INPUTS
+    --------------------------------------------- */
+
+    input: {
+        height: 48,
+        marginBottom: 10,
+        paddingHorizontal: 13,
+        borderWidth: 1,
+        borderColor: "#d1d5db",
+        borderRadius: 10,
+        backgroundColor: "#ffffff",
+        color: "#111827",
+        fontSize: 15,
+    },
+
+    inputHint: {
+        marginTop: -5,
+        fontSize: 12,
+        color: "#9ca3af",
     },
 
     textArea: {
-        minHeight: 100,
-        textAlignVertical: "top",
+        height: 100,
+        paddingTop: 12,
     },
 
-    memberOption: {
+
+    /* ---------------------------------------------
+       ACTIONS
+    --------------------------------------------- */
+
+    actions: {
+        flexDirection: "row",
+        gap: 10,
+        marginTop: 5,
+    },
+
+    cancelButton: {
+        flex: 1,
+        height: 50,
+        alignItems: "center",
+        justifyContent: "center",
         borderWidth: 1,
-        borderColor: "#cbd5e1",
+        borderColor: "#d1d5db",
         borderRadius: 10,
-        padding: 14,
-        marginBottom: 8,
-        backgroundColor: "#fff",
+        backgroundColor: "#ffffff",
     },
 
-    memberOptionSelected: {
-        borderColor: "#2563eb",
-        backgroundColor: "#eff6ff",
-    },
-
-    memberText: {
+    cancelButtonText: {
         fontSize: 15,
         fontWeight: "600",
+        color: "#374151",
     },
 
-    memberTextSelected: {
+    saveButton: {
+        flex: 2,
+        height: 50,
+        alignItems: "center",
+        justifyContent: "center",
+        borderRadius: 10,
+        backgroundColor: "#2563eb",
+    },
+
+    saveButtonDisabled: {
+        opacity: 0.6,
+    },
+
+    saveButtonText: {
+        fontSize: 15,
+        fontWeight: "600",
+        color: "#ffffff",
+    },
+
+
+    /* ---------------------------------------------
+       MEMBER MODAL
+    --------------------------------------------- */
+
+    modalOverlay: {
+        flex: 1,
+        justifyContent: "flex-end",
+        backgroundColor:
+            "rgba(0, 0, 0, 0.4)",
+    },
+
+    memberModal: {
+        height: "82%",
+        padding: 20,
+        backgroundColor: "#ffffff",
+        borderTopLeftRadius: 22,
+        borderTopRightRadius: 22,
+    },
+
+    modalHeader: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        marginBottom: 16,
+    },
+
+    modalHeaderText: {
+        flex: 1,
+    },
+
+    modalTitle: {
+        fontSize: 20,
+        fontWeight: "700",
+        color: "#111827",
+    },
+
+    modalSubtitle: {
+        marginTop: 3,
+        fontSize: 13,
+        color: "#6b7280",
+    },
+
+    closeButton: {
+        width: 38,
+        height: 38,
+        alignItems: "center",
+        justifyContent: "center",
+        marginLeft: 10,
+        borderRadius: 19,
+        backgroundColor: "#f3f4f6",
+    },
+
+    closeButtonText: {
+        marginTop: -2,
+        fontSize: 27,
+        fontWeight: "400",
+        color: "#6b7280",
+    },
+
+    modalSearch: {
+        height: 48,
+        marginBottom: 10,
+        paddingHorizontal: 14,
+        borderWidth: 1,
+        borderColor: "#d1d5db",
+        borderRadius: 10,
+        backgroundColor: "#f8fafc",
+        color: "#111827",
+        fontSize: 15,
+    },
+
+    modalMessageContainer: {
+        alignItems: "center",
+        justifyContent: "center",
+        paddingVertical: 30,
+    },
+
+    modalMessage: {
+        fontSize: 14,
+        color: "#6b7280",
+        textAlign: "center",
+    },
+
+
+    /* ---------------------------------------------
+       MEMBER ITEM
+    --------------------------------------------- */
+
+    memberOption: {
+        flexDirection: "row",
+        alignItems: "center",
+        paddingVertical: 13,
+        borderBottomWidth: 1,
+        borderBottomColor: "#f1f5f9",
+    },
+
+    memberAvatar: {
+        width: 42,
+        height: 42,
+        alignItems: "center",
+        justifyContent: "center",
+        marginRight: 12,
+        borderRadius: 21,
+        backgroundColor: "#dbeafe",
+    },
+
+    memberAvatarText: {
+        fontSize: 16,
+        fontWeight: "700",
         color: "#2563eb",
+    },
+
+    memberInfo: {
+        flex: 1,
+    },
+
+    memberName: {
+        fontSize: 15,
+        fontWeight: "600",
+        color: "#111827",
     },
 
     memberCode: {
         marginTop: 3,
-        fontSize: 12,
-        color: "#64748b",
+        fontSize: 13,
+        color: "#6b7280",
     },
 
-    typeContainer: {
-        gap: 8,
-    },
-
-    typeButton: {
-        borderWidth: 1,
-        borderColor: "#cbd5e1",
-        borderRadius: 10,
-        padding: 13,
-        backgroundColor: "#fff",
-    },
-
-    typeButtonSelected: {
-        borderColor: "#2563eb",
-        backgroundColor: "#eff6ff",
-    },
-
-    typeText: {
-        fontSize: 14,
-        fontWeight: "500",
-    },
-
-    typeTextSelected: {
-        color: "#2563eb",
-        fontWeight: "700",
-    },
-
-    saveButton: {
-        marginTop: 25,
-        paddingVertical: 14,
-        borderRadius: 10,
-        alignItems: "center",
-        backgroundColor: "#2563eb",
-    },
-
-    saveButtonText: {
-        color: "#fff",
-        fontSize: 15,
-        fontWeight: "700",
-    },
-
-    cancelButton: {
-        marginTop: 10,
-        paddingVertical: 14,
-        borderRadius: 10,
-        alignItems: "center",
-        backgroundColor: "#e2e8f0",
-    },
-
-    cancelButtonText: {
-        color: "#334155",
-        fontSize: 15,
-        fontWeight: "600",
+    memberArrow: {
+        marginLeft: 10,
+        fontSize: 24,
+        color: "#9ca3af",
     },
 
 });
