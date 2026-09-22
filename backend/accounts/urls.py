@@ -11,9 +11,6 @@ from .views import (
     ForgotPasswordView,
     ResetPasswordView,
     LogoutView,
-
-
-
 )
 
 
