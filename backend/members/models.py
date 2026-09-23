@@ -36,6 +36,14 @@ class Family(models.Model):
 
 
 class Member(models.Model):
+    
+    user = models.OneToOneField(
+        "accounts.User",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="member"
+    )
 
     class Gender(models.TextChoices):
         MALE = "M", "Masculino"

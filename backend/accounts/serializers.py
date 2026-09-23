@@ -1,9 +1,25 @@
 from rest_framework import serializers
 from .models import User
+from members.models import Member
+from members.serializers import MemberSerializer
 
+class MemberSummarySerializer(serializers.ModelSerializer):
+
+    full_name = serializers.CharField(read_only=True)
+
+    class Meta:
+        model = Member
+        fields = [
+            "id",
+            "member_code",
+            "full_name",
+            "active",
+        ]
 
 
 class UserSerializer(serializers.ModelSerializer):
+
+    member = MemberSummarySerializer(read_only=True)
 
     class Meta:
         model = User
@@ -14,8 +30,8 @@ class UserSerializer(serializers.ModelSerializer):
             "email",
             "telefone",
             "role",
+            "member",
         ]
-
 
 class RegisterSerializer(serializers.ModelSerializer):
 
@@ -63,6 +79,8 @@ class UpdateProfileSerializer(serializers.ModelSerializer):
 
 class UserManagementSerializer(serializers.ModelSerializer):
 
+    member = MemberSummarySerializer(read_only=True)
+
     class Meta:
         model = User
         fields = [
@@ -73,7 +91,29 @@ class UserManagementSerializer(serializers.ModelSerializer):
             "telefone",
             "role",
             "is_active",
+            "member",
+            "date_joined",
+            "last_login",
         ]
+        read_only_fields = ["id", "email", "member", "date_joined", "last_login"]
+
+    def validate(self, attrs):
+        request = self.context.get("request")
+        editing_self = (
+            self.instance is not None
+            and request is not None
+            and self.instance.pk == request.user.pk
+        )
+        if editing_self:
+            if "role" in attrs and attrs["role"] != self.instance.role:
+                raise serializers.ValidationError(
+                    {"role": "Não pode alterar o seu próprio papel."}
+                )
+            if attrs.get("is_active") is False:
+                raise serializers.ValidationError(
+                    {"is_active": "Não pode desativar a sua própria conta."}
+                )
+        return attrs
 
 class ForgotPasswordSerializer(serializers.Serializer):
     email = serializers.EmailField()

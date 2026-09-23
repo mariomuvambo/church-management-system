@@ -33,7 +33,12 @@ class MeView(generics.RetrieveAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_object(self):
-        return self.request.user
+        # select_related evita uma segunda consulta para buscar o membro
+        return (
+            User.objects
+            .select_related("member")
+            .get(pk=self.request.user.pk)
+        )
 
 
 
@@ -83,7 +88,7 @@ class UpdateProfileView(generics.UpdateAPIView):
 
 class UserListView(generics.ListAPIView):
 
-    queryset = User.objects.all().order_by("-id")
+    queryset = User.objects.select_related("member").order_by("-id")
     serializer_class = UserManagementSerializer
     permission_classes = [IsAdmin]
 
