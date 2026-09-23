@@ -118,9 +118,11 @@ class UserManagementSerializer(serializers.ModelSerializer):
 class ForgotPasswordSerializer(serializers.Serializer):
     email = serializers.EmailField()
 
-class ResetPasswordSerializer(serializers.Serializer):
-    token = serializers.CharField()
-    new_password = serializers.CharField(min_length=8)
+class CodePasswordSerializer(serializers.Serializer):
+    """Usado na ativação do convite e na recuperação de senha."""
+    email = serializers.EmailField()
+    code = serializers.RegexField(r"^\d{6}$", error_messages={"invalid": "O código tem 6 números."})
+    password = serializers.CharField(min_length=8, write_only=True)
 
 class LogoutSerializer(serializers.Serializer):
     refresh = serializers.CharField()

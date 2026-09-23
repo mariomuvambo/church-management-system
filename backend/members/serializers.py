@@ -29,6 +29,15 @@ class MemberSerializer(serializers.ModelSerializer):
         source="user.role",
         read_only=True
     )
+    
+    access_status = serializers.SerializerMethodField()
+
+    def get_access_status(self, obj):
+        if not obj.user_id:
+            return "none"
+        if not obj.user.is_active:
+            return "disabled"
+        return "active" if obj.user.has_usable_password() else "pending"
 
     class Meta:
         model = Member
@@ -50,6 +59,7 @@ class MemberSerializer(serializers.ModelSerializer):
             "address",
             "family",
             "family_name",
+            "access_status",
             "active",
             "notes",
             "created_at",

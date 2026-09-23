@@ -11,6 +11,7 @@ from .views import (
     ForgotPasswordView,
     ResetPasswordView,
     LogoutView,
+    ActivateAccountView,
 )
 
 
@@ -60,6 +61,7 @@ urlpatterns = [
         LogoutView.as_view(),
         name="logout"
     ),
+    path("activate/", ActivateAccountView.as_view(), name="activate"),
     
     
 ]

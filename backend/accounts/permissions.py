@@ -78,3 +78,9 @@ class CanManageMembers(BasePermission):
 
         self.message = "Apenas a secretaria, o padre ou um administrador pode alterar membros."
         return has_role(user, MEMBER_MANAGER_ROLES)
+
+class IsMemberManager(BasePermission):
+    message = "Apenas a secretaria, o padre ou um administrador pode convidar membros."
+
+    def has_permission(self, request, view):
+        return has_role(request.user, MEMBER_MANAGER_ROLES)

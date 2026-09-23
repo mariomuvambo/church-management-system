@@ -13,7 +13,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 from pathlib import Path
 from datetime import timedelta
 from decouple import config
-
+import os
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -27,11 +27,19 @@ SECRET_KEY = 'django-insecure-tpwp%!g)58y$67-byw0rn-19*^#o81#fy+0c2ijeggg53^^_0c
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
+
 ALLOWED_HOSTS = [
-    "127.0.0.1",
-    "localhost",
-    "192.168.4.48",
+    h.strip()
+    for h in os.environ.get(
+        "DJANGO_ALLOWED_HOSTS",
+        "127.0.0.1,localhost",
+    ).split(",")
+    if h.strip()
 ]
+
+# Em desenvolvimento, aceita qualquer IP da rede local
+if DEBUG:
+    ALLOWED_HOSTS.append("*")
 
 CORS_ALLOW_ALL_ORIGINS = True
 # Application definition
@@ -74,6 +82,10 @@ REST_FRAMEWORK = {
 
     "DEFAULT_SCHEMA_CLASS":
         "drf_spectacular.openapi.AutoSchema",
+        
+        "DEFAULT_THROTTLE_RATES": {
+        "auth_codes": "5/min",
+    },
 }
 
 SPECTACULAR_SETTINGS = {
@@ -171,4 +183,8 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
 }
+
+# Em desenvolvimento os emails aparecem nos logs do Docker em vez de serem enviados
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "Paróquia Digital <noreply@paroquia.org>"
+PARISH_NAME = "Paróquia Digital"
