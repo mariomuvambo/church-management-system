@@ -14,7 +14,7 @@ export const login = async (email: string, password: string) => {
 };
 
 export const refreshToken = async (refresh: string) => {
-  const response = await api.post("/auth/token/refresh/", { refresh });
+  const response = await api.post("/auth/refresh/", { refresh });
   return response.data;
 };
 
