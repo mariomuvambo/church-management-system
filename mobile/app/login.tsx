@@ -3,6 +3,7 @@ import { useState } from "react";
 import {
     KeyboardAvoidingView,
     Platform,
+    Pressable,
     ScrollView,
     StatusBar,
     StyleSheet,
@@ -295,25 +296,35 @@ export default function LoginScreen() {
                             sua conta.
                         </Text>
 
-                        <LoginForm
-                            onSubmit={
-                                handleLogin
-                            }
-                            onForgotPassword={() =>
-                                router.push(
-                                    "/forgot-password"
-                                )
-                            }
+                                                <LoginForm
+                            onSubmit={handleLogin}
+                            onForgotPassword={() => router.push("/forgot-password")}
                             error={error}
                         />
 
-                        <Text
-                            style={styles.footer}
+                        <Pressable
+                            onPress={() => router.push("/activate")}
+                            style={({ pressed }) => [
+                                styles.activate,
+                                pressed && { opacity: 0.8 },
+                            ]}
+                            accessibilityRole="button"
                         >
-                            Não tem conta? Peça
-                            acesso à secretaria
-                            paroquial.
+                            <MaterialCommunityIcons
+                                name="email-open-outline"
+                                size={20}
+                                color={Colors.wine}
+                            />
+                            <Text style={styles.activateText}>
+                                Recebeu um convite? Ativar conta
+                            </Text>
+                        </Pressable>
+
+                        <Text style={styles.footer}>
+                            Não tem conta? Peça acesso à secretaria paroquial.
                         </Text>
+
+                      
                     </View>
                 </ScrollView>
             </KeyboardAvoidingView>
@@ -435,6 +446,25 @@ const styles = StyleSheet.create({
         color: Colors.muted,
     },
 
+     activate: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 8,
+        height: 50,
+        marginTop: 16,
+        borderRadius: 14,
+        borderWidth: 1.5,
+        borderColor: Colors.gold,
+        backgroundColor: "rgba(201,162,74,0.08)",
+    },
+
+    activateText: {
+        color: Colors.wine,
+        fontWeight: "700",
+        fontSize: 15,
+    },
+    
     footer: {
         marginTop: 24,
         fontSize: 14,

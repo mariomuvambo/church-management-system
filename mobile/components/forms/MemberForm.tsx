@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
     View,
     Text,
@@ -112,13 +112,14 @@ export default function MemberForm({
     const professionRef = useRef<TextInput>(null);
 
     const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
-        setForm((prev) => {
-            const next = { ...prev, [key]: value };
-            onDirtyChange?.(JSON.stringify(next) !== JSON.stringify(initialState));
-            return next;
-        });
+        setForm((prev) => ({ ...prev, [key]: value }));
         if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
     };
+
+    // Avisa o ecrã pai depois de renderizar, e não durante
+    useEffect(() => {
+        onDirtyChange?.(JSON.stringify(form) !== JSON.stringify(initialState));
+    }, [form, initialState, onDirtyChange]);
 
     const validate = (): { data?: MemberInput; errors: Errors } => {
         const e: Errors = {};

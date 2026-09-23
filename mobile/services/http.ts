@@ -4,9 +4,11 @@ import { router } from "expo-router";
 import { clearCurrentUserCache } from "../utils/userCache";
 
 const api = axios.create({
-  baseURL: "http://192.168.4.48:8000/api",
+  baseURL: process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000/api",
   timeout: 10000,
 });
+
+
 
 api.interceptors.request.use(
   async (config) => {
@@ -22,7 +24,7 @@ api.interceptors.request.use(
 );
 
 // Pedidos de login em que um 401 significa "senha errada", não "sessão expirada"
-const AUTH_ROUTES = ["/auth/login/"];
+const AUTH_ROUTES = ["/auth/login/", "/auth/activate/", "/auth/reset-password/", "/auth/forgot-password/"];
 
 api.interceptors.response.use(
   (response) => response,

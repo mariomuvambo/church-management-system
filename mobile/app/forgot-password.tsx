@@ -158,48 +158,17 @@ export default function ForgotPasswordScreen() {
 
                         {sent ? (
                             <>
-                                <Text
-                                    style={
-                                        styles.title
-                                    }
-                                >
-                                    Verifique o
-                                    seu email
+                                <Text style={styles.title}>Verifique o seu email</Text>
+                                <Text style={styles.text}>
+                                    Se existir uma conta com {email.trim()}, enviámos um código de 6 números. É válido durante 30 minutos.
                                 </Text>
-
-                                <Text
-                                    style={
-                                        styles.text
-                                    }
-                                >
-                                    Se existir uma
-                                    conta com{" "}
-                                    {email.trim()},
-                                    enviámos as
-                                    instruções para
-                                    criar uma nova
-                                    senha.
-                                </Text>
-
                                 <Pressable
-                                    style={
-                                        styles.button
-                                    }
-                                    onPress={() =>
-                                        router.replace(
-                                            "/login"
-                                        )
-                                    }
+                                    style={styles.button}
+                                    onPress={() => router.replace({ pathname: "/reset-password", params: { email: email.trim().toLowerCase() } })}
                                 >
-                                    <Text
-                                        style={
-                                            styles.buttonText
-                                        }
-                                    >
-                                        Voltar ao
-                                        login
-                                    </Text>
+                                    <Text style={styles.buttonText}>Tenho o código</Text>
                                 </Pressable>
+                             
                             </>
                         ) : (
                             <>

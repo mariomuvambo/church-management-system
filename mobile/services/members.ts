@@ -50,3 +50,17 @@ export const getMemberSacraments = async (id: number) => {
     const response = await api.get(`/members/${id}/sacraments/`);
     return response.data;
 };
+
+export type InviteResult = {
+    status: "pending" | "active";
+    email: string;
+    code?: string;
+    expires_at?: string;
+    email_sent?: boolean;
+    detail: string;
+};
+
+export const inviteMember = async (id: number): Promise<InviteResult> => {
+    const response = await api.post<InviteResult>(`/members/${id}/invite/`);
+    return response.data;
+};

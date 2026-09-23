@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import MemberAccessCard from "../../components/members/MemberAccessCard";
 import {
     View,
     Text,
@@ -268,6 +269,10 @@ export default function MemberDetails() {
                                 value={member.user_email ?? "Sem conta"}
                                 last
                             />
+                        </Section>
+
+                        <Section title="Acesso à app" wide={isWide}>
+                            <MemberAccessCard member={member} canInvite={canManage} onChanged={load} />
                         </Section>
 
                         {/* ---------- Sacramentos ---------- */}

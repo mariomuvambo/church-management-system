@@ -96,3 +96,10 @@ export const MARITAL_STATUS_LABELS: Record<MaritalStatus, string> = {
     DIVORCED: "Divorciado",
     WIDOWED: "Viúvo",
 };
+
+export const ACCESS_STATUS_LABELS: Record<"none" | "pending" | "active" | "disabled", string> = {
+    none: "Nenhum",
+    pending: "Pendente",
+    active: "Ativo",
+    disabled: "Desativado"
+};
