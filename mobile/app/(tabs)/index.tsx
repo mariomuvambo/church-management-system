@@ -1,4 +1,6 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, useEffect } from "react";
+import { registerDeviceForPush, usePushNavigation } from "../../hooks/usePushNotifications";
+
 import {
     View,
     Text,
@@ -83,6 +85,13 @@ export default function Dashboard() {
     const { width } = useWindowDimensions();
     const [fontsLoaded] = useFonts({ CormorantGaramond_700Bold });
     const { user } = useCurrentUser();
+        // Abre o ecrã certo ao tocar numa notificação
+    usePushNavigation();
+
+    // Regista o telemóvel para push depois de entrar
+    useEffect(() => {
+        if (user) registerDeviceForPush();
+    }, [user?.id]);
 
     const role = user?.role;
     const staff = isParishStaff(role);
