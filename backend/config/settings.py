@@ -64,13 +64,8 @@ INSTALLED_APPS = [
     'finance',
     'certificates',
     'reports',
+    'notifications',
     'corsheaders',
-    
-
-    
-    
-    
-
     
 ]
 

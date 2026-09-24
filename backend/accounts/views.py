@@ -23,6 +23,8 @@ from .serializers import (
     UserManagementSerializer,
     UserSerializer,
 )
+from notifications.models import Notification
+from notifications.services import notify
 
 # Mesma mensagem para email inexistente, código errado ou expirado:
 # assim ninguém descobre que emails estão registados.
@@ -161,6 +163,14 @@ class _CodePasswordView(APIView):
 
         user.set_password(password)
         user.save(update_fields=["password", "updated_at"])
+        
+        if self.purpose == AccessCode.Purpose.INVITE:
+            notify(
+                user,
+                title="Bem-vindo à Paróquia Digital",
+                body="A sua conta está ativa. Aqui vai receber os avisos da paróquia.",
+                kind=Notification.Kind.ACCOUNT,
+            )
 
         return Response(token_payload(user))
 
