@@ -74,7 +74,15 @@ def _send_push(user_ids, title, body, data):
 
 def _send_chunk(tokens, title, body, data):
     messages = [
-        {"to": t, "title": title, "body": body, "data": data, "sound": "default"}
+        {
+            "to": t,
+            "title": title,
+            "body": body,
+            "data": data,
+            "sound": "default",
+            "channelId": "default",
+            "priority": "high",
+        }
         for t in tokens
     ]
     request = urllib.request.Request(
