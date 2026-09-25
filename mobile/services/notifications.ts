@@ -23,7 +23,7 @@ export const markAllNotificationsRead = async () => {
 };
 
 // Aviso da paróquia (secretaria, padre, admin). roles vazio = todos.
-export const sendAnnouncement = async (data: { title: string; body: string; roles: UserRole[] }) => {
+export const sendAnnouncement = async (data: { title: string; body: string; roles: UserRole[]; send_email: boolean }) => {
     const response = await api.post<{ sent: number }>("/notifications/announce/", data);
     return response.data.sent;
 };

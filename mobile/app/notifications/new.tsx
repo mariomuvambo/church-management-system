@@ -9,6 +9,7 @@ import {
     Platform,
     ActivityIndicator,
     Alert,
+    Switch,
     StyleSheet,
 } from "react-native";
 import { Stack, router } from "expo-router";
@@ -38,6 +39,7 @@ export default function NewAnnouncementScreen() {
     const [body, setBody] = useState("");
     const [everyone, setEveryone] = useState(true);
     const [roles, setRoles] = useState<UserRole[]>([]);
+    const [alsoEmail, setAlsoEmail] = useState(true);
     const [sending, setSending] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -74,6 +76,7 @@ export default function NewAnnouncementScreen() {
                             title: title.trim(),
                             body: body.trim(),
                             roles: everyone ? [] : roles,
+                            send_email: alsoEmail,
                         });
                         Alert.alert(
                             "Aviso enviado",
@@ -198,6 +201,22 @@ export default function NewAnnouncementScreen() {
                         )}
                     </View>
 
+                    {/* ---------- Email ---------- */}
+                    <View style={[styles.card, styles.emailRow]}>
+                        <Ionicons name="mail-outline" size={22} color={Colors.wine} />
+                        <View style={{ flex: 1 }}>
+                            <Text style={styles.optionTitle}>Enviar também por email</Text>
+                            <Text style={styles.optionText}>Só para quem ativou os avisos por email</Text>
+                        </View>
+                        <Switch
+                            value={alsoEmail}
+                            onValueChange={setAlsoEmail}
+                            trackColor={{ false: Colors.line, true: Colors.gold }}
+                            thumbColor={alsoEmail ? Colors.wine : "#f4f3f4"}
+                            accessibilityLabel="Enviar também por email"
+                        />
+                    </View>
+
                     {/* ---------- Pré-visualização ---------- */}
                     <Text style={styles.section}>Como vai aparecer</Text>
                     <View style={styles.preview}>
@@ -300,6 +319,7 @@ const styles = StyleSheet.create({
     },
     textarea: { minHeight: 120 },
 
+    emailRow: { marginTop: 16, flexDirection: "row", alignItems: "center", gap: 12 },
     option: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
     optionTitle: { fontSize: 15, fontWeight: "700", color: Colors.ink },
     optionText: { fontSize: 13, color: Colors.muted },

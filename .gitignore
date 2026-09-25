@@ -183,3 +183,4 @@ cython_debug/
 # Expo local development state (may appear in any workspace folder)
 **/.expo/
 google-services.json
+backend/.env

@@ -22,6 +22,7 @@ import { useCurrentUser, clearCurrentUserCache } from "../../hooks/useCurrentUse
 import Colors, { fonts } from "../../theme/colors";
 import { ROLE_LABELS } from "../../types/members";
 import { ROLE_COLORS, ROLE_DESCRIPTIONS } from "../../types/users";
+import EmailNotificationsToggle from "../../components/notifications/EmailNotificationsToggle";
 
 export default function ProfileScreen() {
     const insets = useSafeAreaInsets();
@@ -105,7 +106,7 @@ export default function ProfileScreen() {
                         </View>
 
                         {/* ---------- Ficha de membro ---------- */}
-                        <Text style={styles.sectionTitle}>Ficha paroquial</Text>
+                         <Text style={styles.sectionTitle}>Ficha paroquial</Text>
                         {user.member ? (
                             <MenuItem
                                 icon="person-circle-outline"
@@ -122,7 +123,14 @@ export default function ProfileScreen() {
                             </View>
                         )}
 
-                        {/* ---------- Administração ---------- */}
+                        {/* ---------- Notificações (TODOS) ---------- */}
+                        <Text style={styles.sectionTitle}>Notificações</Text>
+                        <EmailNotificationsToggle
+                            initial={user.email_notifications ?? true}
+                            email={user.email}
+                        />
+
+                         {/* ---------- Administração (SÓ ADMIN) ---------- */}
                         {role === "ADMIN" && (
                             <>
                                 <Text style={styles.sectionTitle}>Administração</Text>

@@ -32,6 +32,7 @@ export type CurrentUser = {
     telefone: string | null;
     role: UserRole;
     member: MemberSummary | null;
+    email_notifications: boolean;
 };
 
 // members.serializers.MemberSerializer
