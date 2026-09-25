@@ -26,10 +26,18 @@ type Props = {
     title: string;
     subtitle: string;
     loading?: boolean;
+    // Texto mostrado a quem não tem permissão (varia por módulo)
+    blockedText?: string;
     children: (helpers: { setDirty: (d: boolean) => void }) => ReactNode;
 };
 
-export default function MemberFormScreen({ title, subtitle, loading, children }: Props) {
+export default function MemberFormScreen({
+    title,
+    subtitle,
+    loading,
+    blockedText = "Só a secretaria, o padre ou um administrador pode registar e editar membros.",
+    children,
+}: Props) {
     const insets = useSafeAreaInsets();
     const [fontsLoaded] = useFonts({ CormorantGaramond_700Bold });
     const { user, loading: userLoading } = useCurrentUser();
@@ -76,9 +84,7 @@ export default function MemberFormScreen({ title, subtitle, loading, children }:
                 <View style={[styles.center, { padding: 32 }]}>
                     <Ionicons name="lock-closed-outline" size={40} color={Colors.muted} />
                     <Text style={styles.blockedTitle}>Sem permissão</Text>
-                    <Text style={styles.blockedText}>
-                        Só a secretaria, o padre ou um administrador pode registar e editar membros.
-                    </Text>
+                    <Text style={styles.blockedText}>{blockedText}</Text>
                 </View>
             ) : (
                 <KeyboardAvoidingView

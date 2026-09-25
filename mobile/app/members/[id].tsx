@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { Stack, router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
     useFonts,
@@ -33,6 +33,8 @@ import {
     type Member,
 } from "../../types/members";
 
+import SacramentCard from "../../components/cards/SacramentCard";
+
 type Sacrament = {
     id?: number;
     sacrament_type: string;
@@ -41,22 +43,6 @@ type Sacrament = {
 };
 
 // Ajuste as chaves aos valores reais do seu modelo de sacramentos
-const SACRAMENT_LABELS: Record<string, string> = {
-    BAPTISM: "Batismo",
-    BATISMO: "Batismo",
-    FIRST_COMMUNION: "Primeira Comunhão",
-    PRIMEIRA_COMUNHAO: "Primeira Comunhão",
-    CONFIRMATION: "Crisma",
-    CRISMA: "Crisma",
-    MARRIAGE: "Matrimónio",
-    CASAMENTO: "Matrimónio",
-    MATRIMONIO: "Matrimónio",
-};
-
-const sacramentLabel = (type: string) =>
-    SACRAMENT_LABELS[type?.toUpperCase()] ??
-    (type ? type.charAt(0).toUpperCase() + type.slice(1).toLowerCase().replace(/_/g, " ") : "Sacramento");
-
 export default function MemberDetails() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const memberId = Number(id);
@@ -276,21 +262,29 @@ export default function MemberDetails() {
                         </Section>
 
                         {/* ---------- Sacramentos ---------- */}
-                        <Section title="Sacramentos" wide={isWide}>
+                                              <Section title="Sacramentos" wide={isWide}>
                             {sacraments.length === 0 ? (
                                 <Text style={styles.muted}>Nenhum sacramento registado.</Text>
                             ) : (
-                                sacraments.map((s, i) => (
-                                    <View key={s.id ?? i} style={[styles.sacRow, i === sacraments.length - 1 && { borderBottomWidth: 0 }]}>
-                                        <View style={styles.sacIcon}>
-                                            <MaterialCommunityIcons name="cross-outline" size={18} color={Colors.goldDark} />
-                                        </View>
-                                        <View style={{ flex: 1 }}>
-                                            <Text style={styles.sacTitle}>{sacramentLabel(s.sacrament_type)}</Text>
-                                            <Text style={styles.sacDate}>{formatDate(s.date)}</Text>
-                                        </View>
-                                    </View>
-                                ))
+                                <View style={{ paddingTop: 12 }}>
+                                    {sacraments.map((s: any) => (
+                                        <SacramentCard key={s.id} sacrament={s} hideMember />
+                                    ))}
+                                </View>
+                            )}
+                            {canManage && (
+                                <Pressable
+                                    onPress={() =>
+                                        router.push({
+                                            pathname: "/sacraments/create",
+                                            params: { member: member.id, name: member.full_name, code: member.member_code },
+                                        })
+                                    }
+                                    style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 14 }}
+                                >
+                                    <Ionicons name="add-circle-outline" size={20} color={Colors.wine} />
+                                    <Text style={{ color: Colors.wine, fontWeight: "700" }}>Registar sacramento</Text>
+                                </Pressable>
                             )}
                         </Section>
                     </View>

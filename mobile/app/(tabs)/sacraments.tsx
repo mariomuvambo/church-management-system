@@ -1,235 +1,330 @@
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
-    useEffect,
-    useState
-} from "react";
-
-import {
-    FlatList,
-    TouchableOpacity,
+    View,
     Text,
-    StyleSheet
+    TextInput,
+    FlatList,
+    ScrollView,
+    Pressable,
+    RefreshControl,
+    ActivityIndicator,
+    StyleSheet,
+    useWindowDimensions,
 } from "react-native";
-
+import { router, useFocusEffect } from "expo-router";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
-    router
-} from "expo-router";
-
-import PageContainer from "../../components/layout/PageContainer";
-
-import AppHeader from "../../components/layout/AppHeader";
-
-import SectionTitle from "../../components/layout/SectionTitle";
-
-import DashboardGrid from "@/components/common/DashboardGrid";
-
-import DashboardCard from "../../components/cards/DashboardCard";
+    useFonts,
+    CormorantGaramond_700Bold,
+} from "@expo-google-fonts/cormorant-garamond";
 
 import SacramentCard from "../../components/cards/SacramentCard";
-
-import LoadingScreen from "../../components/layout/LoadingScreen";
-
-import EmptyState from "../../components/layout/EmptyState";
-
 import {
-    getSacraments
+    getSacraments,
+    getSacramentStats,
+    SACRAMENT_META,
+    SACRAMENT_ORDER,
+    type Sacrament,
+    type SacramentStats,
+    type SacramentType,
 } from "../../services/sacraments";
-
-import {
-    getSacramentDashboard
-} from "../../services/sacramentDashboard";
-
+import { useCurrentUser } from "../../hooks/useCurrentUser";
+import { canManageMembers, isParishStaff } from "../../utils/permissions";
+import Colors, { fonts } from "../../theme/colors";
 
 export default function SacramentsScreen() {
+    const insets = useSafeAreaInsets();
+    const { width } = useWindowDimensions();
+    const columns = width >= 768 ? 2 : 1;
 
-    const [
-        sacraments,
-        setSacraments
-    ] = useState<any[]>([]);
+    const [fontsLoaded] = useFonts({ CormorantGaramond_700Bold });
+    const { user } = useCurrentUser();
+    const staff = isParishStaff(user?.role);
+    const canCreate = canManageMembers(user?.role);
 
-    const [
-        stats,
-        setStats
-    ] = useState<any>(null);
+    const [items, setItems] = useState<Sacrament[]>([]);
+    const [stats, setStats] = useState<SacramentStats | null>(null);
+    const [type, setType] = useState<SacramentType | null>(null);
+    const [search, setSearch] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [searching, setSearching] = useState(false);
+    const [refreshing, setRefreshing] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
-    const [
-        loading,
-        setLoading
-    ] = useState(true);
+    const requestId = useRef(0);
+    const filters = useRef({ type, search });
+    filters.current = { type, search };
 
-
-    useEffect(() => {
-        loadData();
+    const fetchList = useCallback(async () => {
+        const id = ++requestId.current;
+        const { type: t, search: q } = filters.current;
+        try {
+            const data = await getSacraments({ type: t ?? undefined, search: q.trim() || undefined });
+            if (id === requestId.current) {
+                setItems(data);
+                setError(null);
+            }
+        } catch {
+            if (id === requestId.current) setError("Não foi possível carregar os registos. Puxe para baixo para tentar de novo.");
+        }
     }, []);
 
-
-    const loadData = async () => {
-
+    const fetchStats = useCallback(async () => {
+        if (!staff) return;
         try {
-
-            const dashboard =
-                await getSacramentDashboard();
-
-            const data =
-                await getSacraments();
-
-            setStats(dashboard);
-
-            setSacraments(data);
-
-        } catch (error) {
-
-            console.log(error);
-
-        } finally {
-
-            setLoading(false);
-
+            setStats(await getSacramentStats());
+        } catch {
+            // Os totais são um extra: a lista continua a funcionar sem eles
         }
+    }, [staff]);
 
+    useFocusEffect(
+        useCallback(() => {
+            Promise.all([fetchList(), fetchStats()]).finally(() => setLoading(false));
+        }, [fetchList, fetchStats])
+    );
+
+    // Filtro por tipo: imediato. Pesquisa: com atraso.
+    const firstRun = useRef(true);
+    useEffect(() => {
+        if (firstRun.current) {
+            firstRun.current = false;
+            return;
+        }
+        setSearching(true);
+        const timer = setTimeout(() => fetchList().finally(() => setSearching(false)), search ? 350 : 0);
+        return () => clearTimeout(timer);
+    }, [type, search, fetchList]);
+
+    const onRefresh = async () => {
+        setRefreshing(true);
+        await Promise.all([fetchList(), fetchStats()]);
+        setRefreshing(false);
     };
 
+    const titleFont = fontsLoaded ? { fontFamily: fonts.display } : { fontWeight: "700" as const };
 
-    if (loading) {
-        return <LoadingScreen />;
-    }
+    const header = (
+        <View style={{ paddingTop: 16 }}>
+            <View style={styles.titleRow}>
+                <View style={{ flex: 1 }}>
+                    <Text style={[styles.title, titleFont]}>{staff ? "Sacramentos" : "Os meus sacramentos"}</Text>
+                    <Text style={styles.subtitle}>
+                        {staff && stats
+                            ? `${stats.total} registos · ${stats.this_year} este ano`
+                            : "Registos no livro da paróquia"}
+                    </Text>
+                </View>
+                <View style={styles.headerIcon}>
+                    <MaterialCommunityIcons name="cross-outline" size={22} color={Colors.gold} />
+                </View>
+            </View>
 
-
-    return (
-
-        <PageContainer>
-
-            <AppHeader
-                title="Sacramentos"
-                subtitle="Registos Sacramentais"
-                icon="ribbon"
-            />
-
-
-            {/* BOTÃO NOVO SACRAMENTO */}
-<TouchableOpacity
-    style={styles.newButton}
-    onPress={() => {
-        console.log("TESTE CREATE");
-        router.push("/sacraments/create");
-    }}
->
-    <Text style={styles.newButtonText}>
-        + Novo Sacramento
-    </Text>
-</TouchableOpacity>
-
-
-            {/* DASHBOARD */}
-
-            {stats && (
-
-                <>
-
-                    <SectionTitle
-                        title="Dashboard"
-                    />
-
-
-                    <DashboardGrid>
-
-                        <DashboardCard
-                            title="Total"
-                            value={stats.total}
-                            icon="albums"
-                        />
-
-
-                        <DashboardCard
-                            title="Batismos"
-                            value={stats.baptisms}
-                            icon="water"
-                        />
-
-
-                        <DashboardCard
-                            title="Comunhões"
-                            value={stats.communions}
-                            icon="heart"
-                        />
-
-
-                        <DashboardCard
-                            title="Crisma"
-                            value={stats.confirmations}
-                            icon="star"
-                        />
-
-
-                        <DashboardCard
-                            title="Casamentos"
-                            value={stats.marriages}
-                            icon="people"
-                        />
-
-                    </DashboardGrid>
-
-                </>
-
+            {/* ---------- Totais por tipo (tocar filtra) ---------- */}
+            {staff && (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stats}>
+                    {SACRAMENT_ORDER.map((t) => {
+                        const meta = SACRAMENT_META[t];
+                        const sel = type === t;
+                        return (
+                            <Pressable
+                                key={t}
+                                onPress={() => setType(sel ? null : t)}
+                                style={[styles.stat, sel && { borderColor: meta.color, backgroundColor: `${meta.color}12` }]}
+                                accessibilityRole="button"
+                                accessibilityState={{ selected: sel }}
+                                accessibilityLabel={`${meta.short}: ${stats?.[meta.statKey] ?? 0}`}
+                            >
+                                <View style={[styles.statIcon, { backgroundColor: meta.color }]}>
+                                    <MaterialCommunityIcons name={meta.icon as any} size={16} color="#FFFFFF" />
+                                </View>
+                                <Text style={[styles.statValue, titleFont]}>{stats?.[meta.statKey] ?? "—"}</Text>
+                                <Text style={styles.statLabel}>{meta.short}</Text>
+                            </Pressable>
+                        );
+                    })}
+                </ScrollView>
             )}
 
+            {/* ---------- Pesquisa ---------- */}
+            {staff && (
+                <View style={styles.search}>
+                    <Ionicons name="search-outline" size={20} color={Colors.muted} />
+                    <TextInput
+                        value={search}
+                        onChangeText={setSearch}
+                        placeholder="Pesquisar por nome, código ou celebrante"
+                        placeholderTextColor="#B5A898"
+                        style={styles.searchInput}
+                        autoCorrect={false}
+                        returnKeyType="search"
+                    />
+                    {searching ? (
+                        <ActivityIndicator size="small" color={Colors.gold} />
+                    ) : search ? (
+                        <Pressable onPress={() => setSearch("")} hitSlop={10} accessibilityLabel="Limpar pesquisa">
+                            <Ionicons name="close-circle" size={20} color="#B5A898" />
+                        </Pressable>
+                    ) : null}
+                </View>
+            )}
 
-            {/* LISTA */}
+            {type ? (
+                <Pressable onPress={() => setType(null)} style={styles.activeFilter}>
+                    <Text style={styles.activeFilterText}>A mostrar só: {SACRAMENT_META[type].short}</Text>
+                    <Ionicons name="close" size={16} color={Colors.wine} />
+                </Pressable>
+            ) : null}
 
+            {error ? (
+                <View style={styles.errorBox}>
+                    <Ionicons name="cloud-offline-outline" size={18} color={Colors.error} />
+                    <Text style={styles.errorText}>{error}</Text>
+                </View>
+            ) : null}
+        </View>
+    );
+
+    const empty = loading ? (
+        <ActivityIndicator style={{ marginTop: 40 }} size="large" color={Colors.wine} />
+    ) : (
+        <View style={styles.empty}>
+            <View style={styles.emptyIcon}>
+                <MaterialCommunityIcons name="book-cross" size={32} color={Colors.goldDark} />
+            </View>
+            <Text style={styles.emptyTitle}>
+                {search.trim() || type ? "Nenhum registo encontrado" : staff ? "Ainda sem registos" : "Ainda sem sacramentos registados"}
+            </Text>
+            <Text style={styles.emptyText}>
+                {search.trim() || type
+                    ? "Experimente outra pesquisa ou retire o filtro."
+                    : staff
+                        ? "Os batismos, comunhões, crismas e casamentos registados aparecem aqui."
+                        : "Quando a paróquia registar os seus sacramentos, vai vê-los aqui."}
+            </Text>
+        </View>
+    );
+
+    return (
+        <View style={[styles.screen, { paddingTop: insets.top }]}>
             <FlatList
-                data={sacraments}
-
-                keyExtractor={(item) =>
-                    item.id.toString()
-                }
-
+                key={`cols-${columns}`}
+                data={loading ? [] : items}
+                numColumns={columns}
+                keyExtractor={(s) => String(s.id)}
+                columnWrapperStyle={columns > 1 ? { gap: 12 } : undefined}
                 renderItem={({ item }) => (
-
-                    <SacramentCard
-                        sacrament={item}
-                    />
-
+                    <View style={columns > 1 ? { flex: 1 } : undefined}>
+                        <SacramentCard sacrament={item} hideMember={!staff} />
+                    </View>
                 )}
-
-                ListEmptyComponent={
-
-                    <EmptyState
-                        title="Nenhum sacramento encontrado"
-                        subtitle="Ainda não existem registos."
-                    />
-
-                }
-
+                ListHeaderComponent={header}
+                ListEmptyComponent={empty}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="on-drag"
                 showsVerticalScrollIndicator={false}
+                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.gold} colors={[Colors.wine]} />}
+                contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + (canCreate ? 110 : 32) }]}
             />
 
-        </PageContainer>
-
+            {canCreate && (
+                <Pressable
+                    onPress={() => router.push("/sacraments/create")}
+                    style={({ pressed }) => [styles.fab, { bottom: insets.bottom + 20 }, pressed && { transform: [{ scale: 0.96 }] }]}
+                    accessibilityRole="button"
+                    accessibilityLabel="Registar sacramento"
+                >
+                    <Ionicons name="add" size={22} color={Colors.ivory} />
+                    <Text style={styles.fabText}>Registar</Text>
+                </Pressable>
+            )}
+        </View>
     );
 }
 
-
-/*
-|--------------------------------------------------------------------------
-| STYLES
-|--------------------------------------------------------------------------
-*/
-
 const styles = StyleSheet.create({
-     newButton: {
-        marginTop: 10,
-        marginBottom: 15,
-        paddingVertical: 13,
-        paddingHorizontal: 16,
-        borderRadius: 10,
+    screen: { flex: 1, backgroundColor: Colors.ivory },
+    content: { width: "100%", maxWidth: 960, alignSelf: "center", paddingHorizontal: 20, flexGrow: 1 },
+
+    titleRow: { flexDirection: "row", alignItems: "center", marginBottom: 16 },
+    title: { fontSize: 34, color: Colors.ink },
+    subtitle: { fontSize: 14, color: Colors.muted, marginTop: 2 },
+    headerIcon: { width: 46, height: 46, borderRadius: 23, backgroundColor: Colors.wine, alignItems: "center", justifyContent: "center" },
+
+    stats: { gap: 10, paddingBottom: 14 },
+    stat: {
+        width: 108,
+        padding: 12,
+        borderRadius: 16,
+        borderWidth: 1.5,
+        borderColor: Colors.line,
+        backgroundColor: Colors.white,
+    },
+    statIcon: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
+    statValue: { fontSize: 28, color: Colors.ink, marginTop: 6 },
+    statLabel: { fontSize: 12, fontWeight: "600", color: Colors.muted },
+
+    search: {
+        flexDirection: "row",
         alignItems: "center",
-        backgroundColor: "#2563eb",
+        gap: 10,
+        height: 50,
+        paddingHorizontal: 16,
+        borderRadius: 14,
+        backgroundColor: Colors.white,
+        borderWidth: 1.5,
+        borderColor: Colors.line,
+        marginBottom: 14,
     },
+    searchInput: { flex: 1, height: "100%", fontSize: 15, color: Colors.ink },
 
-    newButtonText: {
-        color: "#fff",
-        fontSize: 15,
-        fontWeight: "600",
+    activeFilter: {
+        alignSelf: "flex-start",
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 6,
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: 16,
+        backgroundColor: "rgba(74,14,28,0.08)",
+        marginBottom: 12,
     },
+    activeFilterText: { fontSize: 13, fontWeight: "700", color: Colors.wine },
 
+    errorBox: { flexDirection: "row", alignItems: "center", gap: 8, padding: 12, marginBottom: 12, borderRadius: 12, backgroundColor: "#FBEAEA" },
+    errorText: { flex: 1, fontSize: 14, color: Colors.error },
 
+    empty: { alignItems: "center", paddingTop: 48, paddingHorizontal: 24 },
+    emptyIcon: {
+        width: 72,
+        height: 72,
+        borderRadius: 36,
+        backgroundColor: "rgba(201,162,74,0.16)",
+        alignItems: "center",
+        justifyContent: "center",
+        marginBottom: 16,
+    },
+    emptyTitle: { fontSize: 18, fontWeight: "700", color: Colors.ink, textAlign: "center" },
+    emptyText: { fontSize: 14, color: Colors.muted, textAlign: "center", marginTop: 6, lineHeight: 20, maxWidth: 320 },
+
+    fab: {
+        position: "absolute",
+        right: 20,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+        height: 54,
+        paddingHorizontal: 20,
+        borderRadius: 27,
+        backgroundColor: Colors.wine,
+        borderWidth: 2,
+        borderColor: Colors.gold,
+        elevation: 6,
+        shadowColor: Colors.night,
+        shadowOpacity: 0.25,
+        shadowRadius: 10,
+        shadowOffset: { width: 0, height: 4 },
+    },
+    fabText: { color: Colors.ivory, fontWeight: "700", fontSize: 15 },
 });
