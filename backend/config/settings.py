@@ -180,6 +180,21 @@ SIMPLE_JWT = {
 }
 
 # Em desenvolvimento os emails aparecem nos logs do Docker em vez de serem enviados
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-DEFAULT_FROM_EMAIL = "Paróquia Digital <noreply@paroquia.org>"
-PARISH_NAME = "Paróquia Digital"
+# ---------- Email ----------
+# Sem .env, os emails aparecem só nos logs (modo consola).
+EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() == "true"
+EMAIL_TIMEOUT = 15
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Paróquia Digital <noreply@paroquia.org>")
+
+PARISH_NAME = os.environ.get("PARISH_NAME", "Paróquia Digital")
+
+# Endereço público do servidor, usado no link "deixar de receber" dos emails
+SITE_URL = os.environ.get("SITE_URL", "http://192.168.18.39:8000")
+
+# Tipos de notificação que também seguem por email
+NOTIFICATION_EMAIL_KINDS = ["ANNOUNCEMENT", "SACRAMENT"]

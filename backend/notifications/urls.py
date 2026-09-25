@@ -2,6 +2,7 @@ from django.urls import path
 
 from .views import (
     AnnouncementView,
+    EmailUnsubscribeView,
     MarkAllReadView,
     MarkReadView,
     NotificationListView,
@@ -16,4 +17,5 @@ urlpatterns = [
     path("read-all/", MarkAllReadView.as_view(), name="notifications-read-all"),
     path("announce/", AnnouncementView.as_view(), name="notifications-announce"),
     path("push-token/", PushTokenView.as_view(), name="notifications-push-token"),
+    path("unsubscribe/<str:token>/", EmailUnsubscribeView.as_view(), name="notifications-unsubscribe"),
 ]

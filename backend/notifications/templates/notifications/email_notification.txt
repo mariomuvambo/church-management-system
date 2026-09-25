@@ -1,0 +1,14 @@
+{{ label }} · {{ parish }}
+
+{% if first_name %}Olá {{ first_name }},
+
+{% endif %}{{ title }}
+{% if body %}
+{{ body }}
+{% endif %}
+Pode ver este e outros avisos na app da paróquia, no sino de notificações.
+
+—
+{{ parish }}
+Recebe este email porque tem conta na app da paróquia.
+Para deixar de receber avisos por email, desative a opção no Perfil da app{% if unsubscribe_url %} ou abra: {{ unsubscribe_url }}{% endif %}

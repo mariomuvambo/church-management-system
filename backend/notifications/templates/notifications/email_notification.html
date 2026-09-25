@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+</head>
+<body style="margin:0;padding:0;background:#FAF6EE;font-family:Georgia,'Times New Roman',serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF6EE;">
+    <tr>
+      <td align="center" style="padding:24px 12px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border:1px solid #E6DCCB;border-radius:18px;overflow:hidden;">
+
+          <!-- Cabeçalho -->
+          <tr>
+            <td style="background:#4A0E1C;padding:28px 28px 22px;text-align:center;">
+              <div style="color:#C9A24A;font-size:26px;line-height:1;">&#10013;</div>
+              <div style="color:#FAF6EE;font-size:22px;font-weight:bold;margin-top:8px;">{{ parish }}</div>
+              <div style="color:#C9A24A;font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-top:6px;">{{ label }}</div>
+            </td>
+          </tr>
+          <tr><td style="height:3px;background:#C9A24A;line-height:3px;font-size:0;">&nbsp;</td></tr>
+
+          <!-- Mensagem -->
+          <tr>
+            <td style="padding:28px;font-family:Arial,Helvetica,sans-serif;color:#2B1B17;">
+              {% if first_name %}<p style="margin:0 0 14px;font-size:15px;color:#7A6A5A;">Olá {{ first_name }},</p>{% endif %}
+              <h1 style="margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.25;color:#2B1B17;">{{ title }}</h1>
+              {% if body %}<div style="font-size:16px;line-height:1.6;color:#2B1B17;">{{ body|linebreaksbr }}</div>{% endif %}
+              <p style="margin:24px 0 0;padding:14px 16px;background:#FAF6EE;border-radius:12px;font-size:14px;color:#7A6A5A;">
+                Pode ver este e outros avisos na app da paróquia, no sino de notificações.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Rodapé -->
+          <tr>
+            <td style="padding:18px 28px 26px;border-top:1px solid #F1ECE4;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#9A8B7B;text-align:center;">
+              Recebe este email porque tem conta na app da {{ parish }}.<br>
+              Pode desativar os avisos por email no Perfil da app{% if unsubscribe_url %}, ou
+              <a href="{{ unsubscribe_url }}" style="color:#A8832F;">clique aqui para deixar de os receber</a>{% endif %}.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

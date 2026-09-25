@@ -31,6 +31,7 @@ class UserSerializer(serializers.ModelSerializer):
             "telefone",
             "role",
             "member",
+            "email_notifications",
         ]
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -74,7 +75,8 @@ class UpdateProfileSerializer(serializers.ModelSerializer):
         fields = [
             "first_name",
             "last_name",
-            "telefone"
+            "telefone",
+            "email_notifications",
         ]
 
 class UserManagementSerializer(serializers.ModelSerializer):

@@ -26,6 +26,11 @@ class User(AbstractUser):
         blank=True,
         null=True
     )
+    
+    email_notifications = models.BooleanField(
+        default=True,
+        help_text="Receber avisos da paróquia por email",
+    )
 
     role = models.CharField(
         max_length=20,

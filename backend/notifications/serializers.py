@@ -26,6 +26,8 @@ class AnnouncementSerializer(serializers.Serializer):
         allow_empty=True,
         default=list,
     )
+    # Avisos seguem também por email, a menos que se desligue aqui
+    send_email = serializers.BooleanField(required=False, default=True)
 
 
 class PushTokenSerializer(serializers.Serializer):
