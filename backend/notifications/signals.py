@@ -5,6 +5,7 @@ from django.dispatch import receiver
 
 from .models import Notification
 from .services import notify
+from django.utils import timezone
 
 
 @receiver(post_save, sender="sacraments.Sacrament")
@@ -34,15 +35,17 @@ def sacrament_registered(sender, instance, created, **kwargs):
 
 @receiver(post_save, sender="events.Event")
 def event_created(sender, instance, created, **kwargs):
-    """Avisa toda a comunidade quando há um evento novo."""
-    if not created:
+    """Avisa a comunidade quando há um evento novo (não cancelado)."""
+    if not created or not instance.active or instance.status == "CANCELLED":
         return
+
+    when = timezone.localtime(instance.start_date).strftime("%d/%m às %H:%M")
 
     User = get_user_model()
     notify(
         User.objects.filter(is_active=True),
-        title="Novo evento na paróquia",
-        body=str(instance),
+        title=f"Novo evento: {instance.title}",
+        body=f"{when} · {instance.location}",
         kind=Notification.Kind.EVENT,
         data={"route": f"/events/{instance.pk}"},
     )
