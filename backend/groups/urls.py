@@ -1,37 +1,19 @@
 from django.urls import path
 
 from .views import (
-    GroupListCreateView,
+    GroupDashboardView,
     GroupDetailView,
-    GroupMemberListCreateView,
+    GroupListCreateView,
     GroupMemberDetailView,
-    GroupDashboardView
+    GroupMemberListCreateView,
+    JoinGroupView,
 )
 
 urlpatterns = [
-
-    path(
-        "",
-        GroupListCreateView.as_view()
-    ),
-
-    path(
-        "dashboard/",
-        GroupDashboardView.as_view()
-    ),
-
-    path(
-        "<int:pk>/",
-        GroupDetailView.as_view()
-    ),
-
-    path(
-        "members/",
-        GroupMemberListCreateView.as_view()
-    ),
-
-    path(
-        "members/<int:pk>/",
-        GroupMemberDetailView.as_view()
-    ),
+    path("", GroupListCreateView.as_view(), name="groups"),
+    path("dashboard/", GroupDashboardView.as_view(), name="groups-dashboard"),
+    path("<int:pk>/", GroupDetailView.as_view(), name="group-detail"),
+    path("<int:pk>/join/", JoinGroupView.as_view(), name="group-join"),
+    path("members/", GroupMemberListCreateView.as_view(), name="group-members"),
+    path("members/<int:pk>/", GroupMemberDetailView.as_view(), name="group-member-detail"),
 ]
