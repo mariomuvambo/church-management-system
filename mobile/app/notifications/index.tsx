@@ -16,6 +16,7 @@ import {
     CormorantGaramond_700Bold,
 } from "@expo-google-fonts/cormorant-garamond";
 
+import ScreenHero, { HeroAction } from "../../components/layout/ScreenHero";
 import {
     getNotifications,
     markAllNotificationsRead,
@@ -108,26 +109,15 @@ export default function NotificationsScreen() {
     const titleFont = fontsLoaded ? { fontFamily: fonts.display } : { fontWeight: "700" as const };
 
     return (
-        <View style={[styles.screen, { paddingTop: insets.top }]}>
+        <View style={styles.screen}>
             <Stack.Screen options={{ headerShown: false }} />
 
-            <View style={styles.header}>
-                <Pressable onPress={() => router.back()} style={styles.back} hitSlop={10} accessibilityLabel="Voltar">
-                    <Ionicons name="chevron-back" size={22} color={Colors.ink} />
-                </Pressable>
-                <View style={{ flex: 1 }}>
-                    <Text style={[styles.title, titleFont]}>Notificações</Text>
-                    <Text style={styles.subtitle}>
-                        {loading ? "A carregar…" : unread ? `${unread} por ler` : "Tudo lido"}
-                    </Text>
-                </View>
-                {unread > 0 && (
-                    <Pressable onPress={readAll} hitSlop={8} style={styles.readAll}>
-                        <Ionicons name="checkmark-done" size={18} color={Colors.wine} />
-                        <Text style={styles.readAllText}>Ler todas</Text>
-                    </Pressable>
-                )}
-            </View>
+            <ScreenHero
+                title="Notificações"
+                subtitle={loading ? "A carregar…" : unread ? `${unread} por ler` : "Tudo lido"}
+                back
+                right={unread > 0 ? <HeroAction icon="checkmark-done" label="Ler todas" onPress={readAll} /> : null}
+            />
 
             {loading ? (
                 <ActivityIndicator style={{ marginTop: 48 }} size="large" color={Colors.wine} />

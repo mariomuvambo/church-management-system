@@ -20,6 +20,7 @@ import {
 } from "@expo-google-fonts/cormorant-garamond";
 
 import MemberAvatar from "../../components/members/MemberAvatar";
+import ScreenHero from "../../components/layout/ScreenHero";
 import { getUsers, updateUser } from "../../services/users";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import Colors, { fonts } from "../../theme/colors";
@@ -92,21 +93,31 @@ export default function UsersScreen() {
     // ---------- Sem permissão ----------
     if (!meLoading && !isAdmin) {
         return (
-            <View style={[styles.center, { paddingTop: insets.top }]}>
+            <View style={styles.screen}>
                 <Stack.Screen options={{ headerShown: false }} />
+                <ScreenHero title="Utilizadores" back showBell={false} />
+                <View style={styles.center}>
                 <Ionicons name="lock-closed-outline" size={40} color={Colors.muted} />
                 <Text style={styles.blockedTitle}>Área de administração</Text>
                 <Text style={styles.blockedText}>Só um administrador pode ver e alterar os papéis das contas.</Text>
                 <Pressable style={styles.ghostBtn} onPress={() => router.back()}>
                     <Text style={styles.ghostBtnText}>Voltar</Text>
                 </Pressable>
+                </View>
             </View>
         );
     }
 
     return (
-        <View style={[styles.screen, { paddingTop: insets.top }]}>
+        <View style={styles.screen}>
             <Stack.Screen options={{ headerShown: false }} />
+
+            <ScreenHero
+                title="Utilizadores"
+                subtitle={loading ? "A carregar…" : `${users.length} contas · ${withoutMember} sem ficha de membro`}
+                back
+                showBell={false}
+            />
 
             <FlatList
                 data={loading ? [] : visible}
@@ -126,20 +137,7 @@ export default function UsersScreen() {
                 }
                 contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
                 ListHeaderComponent={
-                    <View>
-                        <View style={styles.titleRow}>
-                            <Pressable onPress={() => router.back()} style={styles.back} hitSlop={10} accessibilityLabel="Voltar">
-                                <Ionicons name="chevron-back" size={22} color={Colors.ink} />
-                            </Pressable>
-                            <View style={{ flex: 1 }}>
-                                <Text style={[styles.title, titleFont]}>Utilizadores</Text>
-                                <Text style={styles.subtitle}>
-                                    {loading
-                                        ? "A carregar…"
-                                        : `${users.length} contas · ${withoutMember} sem ficha de membro`}
-                                </Text>
-                            </View>
-                        </View>
+                    <View style={{ paddingTop: 16 }}>
 
                         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
                             <Chip label={`Todos · ${users.length}`} selected={filter === "ALL"} onPress={() => setFilter("ALL")} />

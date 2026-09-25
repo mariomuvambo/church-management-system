@@ -18,6 +18,7 @@ import {
     CormorantGaramond_700Bold,
 } from "@expo-google-fonts/cormorant-garamond";
 
+import ScreenHero from "../layout/ScreenHero";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { canManageMembers } from "../../utils/permissions";
 import Colors, { fonts } from "../../theme/colors";
@@ -63,18 +64,10 @@ export default function MemberFormScreen({
     const blocked = !userLoading && !canManageMembers(user?.role);
 
     return (
-        <View style={[styles.screen, { paddingTop: insets.top }]}>
+        <View style={styles.screen}>
             <Stack.Screen options={{ headerShown: false, gestureEnabled: !dirty }} />
 
-            <View style={styles.header}>
-                <Pressable onPress={goBack} style={styles.back} hitSlop={10} accessibilityLabel="Voltar">
-                    <Ionicons name="chevron-back" size={22} color={Colors.ink} />
-                </Pressable>
-                <View style={{ flex: 1 }}>
-                    <Text style={[styles.title, titleFont]}>{title}</Text>
-                    <Text style={styles.subtitle}>{subtitle}</Text>
-                </View>
-            </View>
+            <ScreenHero title={title} subtitle={subtitle} back={goBack} showBell={false} />
 
             {loading || userLoading ? (
                 <View style={styles.center}>

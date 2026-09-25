@@ -20,6 +20,7 @@ import {
 } from "@expo-google-fonts/cormorant-garamond";
 
 import SacramentCard from "../../components/cards/SacramentCard";
+import ScreenHero, { FLOAT_OVERLAP, HeroStats } from "../../components/layout/ScreenHero";
 import {
     getSacraments,
     getSacramentStats,
@@ -106,20 +107,24 @@ export default function SacramentsScreen() {
     const titleFont = fontsLoaded ? { fontFamily: fonts.display } : { fontWeight: "700" as const };
 
     const header = (
-        <View style={{ paddingTop: 16 }}>
-            <View style={styles.titleRow}>
-                <View style={{ flex: 1 }}>
-                    <Text style={[styles.title, titleFont]}>{staff ? "Sacramentos" : "Os meus sacramentos"}</Text>
-                    <Text style={styles.subtitle}>
-                        {staff && stats
-                            ? `${stats.total} registos · ${stats.this_year} este ano`
-                            : "Registos no livro da paróquia"}
-                    </Text>
-                </View>
-                <View style={styles.headerIcon}>
-                    <MaterialCommunityIcons name="cross-outline" size={22} color={Colors.gold} />
-                </View>
-            </View>
+        <View>
+            <ScreenHero
+                title={staff ? "Sacramentos" : "Os meus sacramentos"}
+                kicker="Registos no livro da paróquia"
+                variant={staff ? "floating" : "compact"}
+            >
+                {staff && stats ? (
+                    <HeroStats
+                        items={[
+                            { value: stats.total, label: "registos" },
+                            { value: stats.this_year, label: "este ano" },
+                        ]}
+                    />
+                ) : null}
+            </ScreenHero>
+
+            {/* Para um membro não há controlos a flutuar, por isso a lista começa logo abaixo */}
+            <View style={[styles.controls, !staff && { marginTop: 16 }]}>
 
             {/* ---------- Totais por tipo (tocar filtra) ---------- */}
             {staff && (
@@ -184,6 +189,7 @@ export default function SacramentsScreen() {
                 </View>
             ) : null}
         </View>
+        </View>
     );
 
     const empty = loading ? (
@@ -207,20 +213,20 @@ export default function SacramentsScreen() {
     );
 
     return (
-        <View style={[styles.screen, { paddingTop: insets.top }]}>
+        <View style={styles.screen}>
             <FlatList
                 key={`cols-${columns}`}
                 data={loading ? [] : items}
                 numColumns={columns}
                 keyExtractor={(s) => String(s.id)}
-                columnWrapperStyle={columns > 1 ? { gap: 12 } : undefined}
+                columnWrapperStyle={columns > 1 ? styles.gridRow : undefined}
                 renderItem={({ item }) => (
-                    <View style={columns > 1 ? { flex: 1 } : undefined}>
+                    <View style={columns > 1 ? { flex: 1 } : styles.item}>
                         <SacramentCard sacrament={item} hideMember={!staff} />
                     </View>
                 )}
                 ListHeaderComponent={header}
-                ListEmptyComponent={empty}
+                ListEmptyComponent={<View style={styles.item}>{empty}</View>}
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode="on-drag"
                 showsVerticalScrollIndicator={false}
@@ -245,14 +251,12 @@ export default function SacramentsScreen() {
 
 const styles = StyleSheet.create({
     screen: { flex: 1, backgroundColor: Colors.ivory },
-    content: { width: "100%", maxWidth: 960, alignSelf: "center", paddingHorizontal: 20, flexGrow: 1 },
+    content: { flexGrow: 1 },
+    item: { width: "100%", maxWidth: 960, alignSelf: "center", paddingHorizontal: 20 },
+    gridRow: { gap: 12, width: "100%", maxWidth: 960, alignSelf: "center", paddingHorizontal: 20 },
+    controls: { width: "100%", maxWidth: 960, alignSelf: "center", paddingHorizontal: 20, marginTop: FLOAT_OVERLAP },
 
-    titleRow: { flexDirection: "row", alignItems: "center", marginBottom: 16 },
-    title: { fontSize: 34, color: Colors.ink },
-    subtitle: { fontSize: 14, color: Colors.muted, marginTop: 2 },
-    headerIcon: { width: 46, height: 46, borderRadius: 23, backgroundColor: Colors.wine, alignItems: "center", justifyContent: "center" },
-
-    stats: { gap: 10, paddingBottom: 14 },
+    stats: { gap: 10, paddingTop: 2, paddingBottom: 14 },
     stat: {
         width: 108,
         padding: 12,
@@ -260,6 +264,11 @@ const styles = StyleSheet.create({
         borderWidth: 1.5,
         borderColor: Colors.line,
         backgroundColor: Colors.white,
+        elevation: 4,
+        shadowColor: Colors.night,
+        shadowOpacity: 0.1,
+        shadowRadius: 10,
+        shadowOffset: { width: 0, height: 4 },
     },
     statIcon: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
     statValue: { fontSize: 28, color: Colors.ink, marginTop: 6 },

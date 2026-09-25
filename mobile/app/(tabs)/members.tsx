@@ -19,6 +19,7 @@ import {
 } from "@expo-google-fonts/cormorant-garamond";
 
 import MemberCard from "../../components/cards/MemberCard";
+import ScreenHero, { FLOAT_OVERLAP, HeroStats } from "../../components/layout/ScreenHero";
 import { getMembers, searchMembers } from "../../services/members";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { canManageMembers } from "../../utils/permissions";
@@ -111,20 +112,20 @@ export default function MembersScreen() {
     const titleFont = fontsLoaded ? { fontFamily: fonts.display } : { fontWeight: "700" as const };
 
     const header = (
-        <View style={styles.headerWrap}>
-            <View style={styles.titleRow}>
-                <View style={{ flex: 1 }}>
-                    <Text style={[styles.title, titleFont]}>Membros</Text>
-                    <Text style={styles.subtitle}>
-                        {loading
-                            ? "A carregar…"
-                            : `${members.length} ${members.length === 1 ? "fiel" : "fiéis"} · ${activeCount} ativos`}
-                    </Text>
-                </View>
-                <View style={styles.headerIcon}>
-                    <Ionicons name="people" size={22} color={Colors.gold} />
-                </View>
-            </View>
+        <View>
+            <ScreenHero title="Membros" kicker="A comunidade" variant="floating">
+                {!loading ? (
+                    <HeroStats
+                        items={[
+                            { value: members.length, label: members.length === 1 ? "fiel" : "fiéis" },
+                            { value: activeCount, label: "ativos" },
+                            { value: members.length - activeCount, label: "inativos" },
+                        ]}
+                    />
+                ) : null}
+            </ScreenHero>
+
+            <View style={styles.headerWrap}>
 
             {/* Pesquisa */}
             <View style={styles.search}>
@@ -175,6 +176,7 @@ export default function MembersScreen() {
                 </View>
             ) : null}
         </View>
+        </View>
     );
 
     const empty = loading ? (
@@ -214,20 +216,20 @@ export default function MembersScreen() {
     );
 
     return (
-        <View style={[styles.screen, { paddingTop: insets.top }]}>
+        <View style={styles.screen}>
             <FlatList
                 key={`cols-${columns}`}
                 data={loading ? [] : visible}
                 numColumns={columns}
                 keyExtractor={(item) => String(item.id)}
                 renderItem={({ item }) => (
-                    <View style={columns > 1 ? styles.gridCell : undefined}>
+                    <View style={columns > 1 ? styles.gridCell : styles.item}>
                         <MemberCard member={item} />
                     </View>
                 )}
                 columnWrapperStyle={columns > 1 ? styles.gridRow : undefined}
                 ListHeaderComponent={header}
-                ListEmptyComponent={empty}
+                ListEmptyComponent={<View style={styles.item}>{empty}</View>}
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode="on-drag"
                 showsVerticalScrollIndicator={false}
@@ -265,14 +267,20 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.ivory,
     },
     content: {
+        flexGrow: 1,
+    },
+    item: {
         width: "100%",
         maxWidth: MAX_WIDTH,
         alignSelf: "center",
         paddingHorizontal: 20,
-        flexGrow: 1,
     },
     headerWrap: {
-        paddingTop: 16,
+        width: "100%",
+        maxWidth: MAX_WIDTH,
+        alignSelf: "center",
+        paddingHorizontal: 20,
+        marginTop: FLOAT_OVERLAP,
         paddingBottom: 8,
     },
     titleRow: {
@@ -307,6 +315,11 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.white,
         borderWidth: 1.5,
         borderColor: Colors.line,
+        elevation: 4,
+        shadowColor: Colors.night,
+        shadowOpacity: 0.1,
+        shadowRadius: 10,
+        shadowOffset: { width: 0, height: 4 },
     },
     searchInput: {
         flex: 1,
@@ -356,6 +369,10 @@ const styles = StyleSheet.create({
     },
     gridRow: {
         gap: 12,
+        width: "100%",
+        maxWidth: MAX_WIDTH,
+        alignSelf: "center",
+        paddingHorizontal: 20,
     },
     gridCell: {
         flex: 1,

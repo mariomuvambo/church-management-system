@@ -20,6 +20,7 @@ import {
     CormorantGaramond_700Bold,
 } from "@expo-google-fonts/cormorant-garamond";
 
+import ScreenHero from "../../components/layout/ScreenHero";
 import { sendAnnouncement } from "../../services/notifications";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { canManageMembers } from "../../utils/permissions";
@@ -113,18 +114,10 @@ export default function NewAnnouncementScreen() {
     }
 
     return (
-        <View style={[styles.screen, { paddingTop: insets.top }]}>
+        <View style={styles.screen}>
             <Stack.Screen options={{ headerShown: false }} />
 
-            <View style={styles.header}>
-                <Pressable onPress={() => router.back()} style={styles.back} hitSlop={10} accessibilityLabel="Voltar">
-                    <Ionicons name="chevron-back" size={22} color={Colors.ink} />
-                </Pressable>
-                <View style={{ flex: 1 }}>
-                    <Text style={[styles.title, titleFont]}>Novo aviso</Text>
-                    <Text style={styles.subtitle}>Chega ao sino de cada pessoa na app</Text>
-                </View>
-            </View>
+            <ScreenHero title="Novo aviso" subtitle="Chega ao sino, ao telemóvel e ao email" back showBell={false} />
 
             <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
                 <ScrollView

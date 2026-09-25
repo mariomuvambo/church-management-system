@@ -1,216 +1,68 @@
 import { useEffect, useState } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
-} from "react-native";
-import {
-  useLocalSearchParams,
-  router,
-} from "expo-router";
+import { View, Text, Pressable, StyleSheet } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 
-import {
-  getEvent,
-  updateEvent,
-} from "../../../services/events";
+import EventForm from "../../../components/events/EventForm";
+import MemberFormScreen from "../../../components/members/MemberFormScreen";
+import { getEvent, updateEvent, type ParishEvent } from "../../../services/events";
+import Colors from "../../../theme/colors";
 
-export default function EditEvent() {
-  const { id } = useLocalSearchParams();
+export default function EditEventScreen() {
+    const { id } = useLocalSearchParams<{ id: string }>();
+    const eventId = Number(id);
 
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+    const [event, setEvent] = useState<ParishEvent | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
 
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [location, setLocation] = useState("");
-  const [organizer, setOrganizer] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [status, setStatus] = useState("PLANNED");
+    const load = () => {
+        setLoading(true);
+        setFailed(false);
+        getEvent(eventId)
+            .then(setEvent)
+            .catch(() => setFailed(true))
+            .finally(() => setLoading(false));
+    };
 
-  useEffect(() => {
-    loadEvent();
-  }, []);
+    useEffect(load, [eventId]);
 
-  const loadEvent = async () => {
-    try {
-      const data = await getEvent(Number(id));
-
-      setTitle(data.title);
-      setDescription(data.description || "");
-      setLocation(data.location);
-      setOrganizer(data.organizer || "");
-      setStartDate(data.start_date);
-      setEndDate(data.end_date);
-      setStatus(data.status);
-    } catch (error) {
-      console.log(error);
-      Alert.alert("Erro", "Não foi possível carregar o evento.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleUpdate = async () => {
-    try {
-      setSaving(true);
-
-      await updateEvent(Number(id), {
-        title,
-        description,
-        location,
-        organizer,
-        start_date: startDate,
-        end_date: endDate,
-        status,
-      });
-
-      Alert.alert(
-        "Sucesso",
-        "Evento atualizado com sucesso.",
-        [
-          {
-            text: "OK",
-            onPress: () => router.back(),
-          },
-        ]
-      );
-    } catch (error) {
-      console.log(error);
-      Alert.alert(
-        "Erro",
-        "Não foi possível atualizar o evento."
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  if (loading) {
     return (
-      <ActivityIndicator
-        size="large"
-        style={{ flex: 1 }}
-      />
+        <MemberFormScreen
+            title="Editar evento"
+            subtitle={event?.title ?? "A carregar…"}
+            loading={loading}
+            blockedText="Só a secretaria, o padre ou um administrador pode editar eventos."
+        >
+            {({ setDirty }) =>
+                failed || !event ? (
+                    <View style={styles.error}>
+                        <Ionicons name="cloud-offline-outline" size={36} color={Colors.muted} />
+                        <Text style={styles.errorText}>Não foi possível carregar este evento.</Text>
+                        <Pressable style={styles.retry} onPress={load}>
+                            <Text style={styles.retryText}>Tentar de novo</Text>
+                        </Pressable>
+                    </View>
+                ) : (
+                    <EventForm
+                        initial={event}
+                        submitLabel="Guardar alterações"
+                        onDirtyChange={setDirty}
+                        onSubmit={async (data) => {
+                            await updateEvent(eventId, data);
+                            setDirty(false);
+                            router.back();
+                        }}
+                    />
+                )
+            }
+        </MemberFormScreen>
     );
-  }
-
-  return (
-    <View
-      style={{
-        flex: 1,
-        padding: 20,
-      }}
-    >
-      <Text style={{ fontSize: 24, fontWeight: "bold" }}>
-        Editar Evento
-      </Text>
-
-      <TextInput
-        placeholder="Título"
-        value={title}
-        onChangeText={setTitle}
-        style={{
-          borderWidth: 1,
-          marginTop: 20,
-          padding: 12,
-        }}
-      />
-
-      <TextInput
-        placeholder="Descrição"
-        value={description}
-        onChangeText={setDescription}
-        multiline
-        style={{
-          borderWidth: 1,
-          marginTop: 10,
-          padding: 12,
-          minHeight: 100,
-        }}
-      />
-
-      <TextInput
-        placeholder="Local"
-        value={location}
-        onChangeText={setLocation}
-        style={{
-          borderWidth: 1,
-          marginTop: 10,
-          padding: 12,
-        }}
-      />
-
-      <TextInput
-        placeholder="Organizador"
-        value={organizer}
-        onChangeText={setOrganizer}
-        style={{
-          borderWidth: 1,
-          marginTop: 10,
-          padding: 12,
-        }}
-      />
-
-      <TextInput
-        placeholder="Data de início"
-        value={startDate}
-        onChangeText={setStartDate}
-        style={{
-          borderWidth: 1,
-          marginTop: 10,
-          padding: 12,
-        }}
-      />
-
-      <TextInput
-        placeholder="Data de fim"
-        value={endDate}
-        onChangeText={setEndDate}
-        style={{
-          borderWidth: 1,
-          marginTop: 10,
-          padding: 12,
-        }}
-      />
-
-      <TextInput
-        placeholder="Estado"
-        value={status}
-        onChangeText={setStatus}
-        style={{
-          borderWidth: 1,
-          marginTop: 10,
-          padding: 12,
-        }}
-      />
-
-      <TouchableOpacity
-        onPress={handleUpdate}
-        disabled={saving}
-        style={{
-          marginTop: 20,
-          padding: 15,
-          backgroundColor: "#2563eb",
-        }}
-      >
-        {saving ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text
-            style={{
-              color: "#fff",
-              textAlign: "center",
-              fontWeight: "bold",
-            }}
-          >
-            Guardar alterações
-          </Text>
-        )}
-      </TouchableOpacity>
-    </View>
-  );
 }
+
+const styles = StyleSheet.create({
+    error: { alignItems: "center", paddingTop: 60, gap: 12 },
+    errorText: { fontSize: 15, color: Colors.muted, textAlign: "center" },
+    retry: { height: 46, paddingHorizontal: 20, borderRadius: 14, backgroundColor: Colors.wine, alignItems: "center", justifyContent: "center" },
+    retryText: { color: Colors.ivory, fontWeight: "700", fontSize: 15 },
+});
