@@ -141,16 +141,11 @@ class Member(models.Model):
         return self.full_name
     
     def save(self, *args, **kwargs):
+        if self.member_code:
+            return super().save(*args, **kwargs)
 
-        if not self.member_code:
-
-            last_member = Member.objects.order_by('-id').first()
-
-            if last_member:
-                last_id = last_member.id + 1
-            else:
-                last_id = 1
-
-            self.member_code = f"MEM{last_id:04d}"
-
-        super().save(*args, **kwargs)
+        with transaction.atomic():
+            self.member_code = f"TMP{uuid.uuid4().hex[:12]}"
+            super().save(*args, **kwargs)
+            self.member_code = f"MEM{self.pk:04d}"
+            super().save(update_fields=["member_code"])

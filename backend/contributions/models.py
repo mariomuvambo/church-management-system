@@ -2,6 +2,9 @@ from django.db import models
 from django.conf import settings
 from members.models import Member
 
+import uuid
+from django.db import transaction
+
 
 class ContributionCategory(models.Model):
 
@@ -78,22 +81,17 @@ class Contribution(models.Model):
     created_at = models.DateTimeField(
         auto_now_add=True
     )
-
     def save(self, *args, **kwargs):
+        # O número vem do id da própria contribuição, que é único para sempre.
+        # Assim nunca se repete, mesmo que uma contribuição seja apagada.
+        if self.receipt_number:
+            return super().save(*args, **kwargs)
 
-        if not self.receipt_number:
-
-            last = Contribution.objects.order_by(
-                "-id"
-            ).first()
-
-            next_id = 1 if not last else last.id + 1
-
-            self.receipt_number = (
-                f"REC{next_id:05d}"
-            )
-
-        super().save(*args, **kwargs)
+        with transaction.atomic():
+            self.receipt_number = f"TMP{uuid.uuid4().hex[:12]}"
+            super().save(*args, **kwargs)
+            self.receipt_number = f"REC{self.pk:05d}"
+            super().save(update_fields=["receipt_number"])
 
     def __str__(self):
         return self.receipt_number

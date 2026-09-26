@@ -14,7 +14,16 @@ class GoalContributionSerializer(
     class Meta:
         model = GoalContribution
         fields = "__all__"
+        
+    def validate_amount(self, value):
+        if value is None or value <= 0:
+            raise serializers.ValidationError("O valor tem de ser maior que zero.")
+        return value
 
+    def validate_goal(self, value):
+        if not value.active:
+            raise serializers.ValidationError("Esta meta já não está ativa.")
+        return value
 
 
 
@@ -50,6 +59,14 @@ class FinancialGoalSerializer(serializers.ModelSerializer):
             "progress",
             "contributions",
         ]
+        
+        # O valor atual é a soma das contribuições: não se escreve à mão
+        read_only_fields = ["current_amount", "created_by", "created_at"]
+    
+    def validate_target_amount(self, value):
+        if value is None or value <= 0:
+            raise serializers.ValidationError("O objetivo tem de ser maior que zero.")
+        return value
 
 
     def get_progress(self, obj):

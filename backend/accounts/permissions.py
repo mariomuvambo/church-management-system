@@ -84,3 +84,44 @@ class IsMemberManager(BasePermission):
 
     def has_permission(self, request, view):
         return has_role(request.user, MEMBER_MANAGER_ROLES)
+
+# ---------- Finanças (acrescentar no fim de accounts/permissions.py) ----------
+
+FINANCE_ROLES = {
+    R.ADMIN.value,
+    R.PADRE.value,
+    R.TESOUREIRO.value,
+}
+
+FINANCE_DELETE_ROLES = {
+    R.ADMIN.value,
+    R.TESOUREIRO.value,
+}
+
+
+class IsFinanceTeam(BasePermission):
+    """Tesouraria: ver e registar = admin, padre, tesoureiro. Apagar = admin, tesoureiro."""
+
+    def has_permission(self, request, view):
+        if request.method == "DELETE":
+            self.message = "Só o tesoureiro ou um administrador pode apagar registos financeiros."
+            return has_role(request.user, FINANCE_DELETE_ROLES)
+        self.message = "Esta área é reservada à tesouraria, ao padre e aos administradores."
+        return has_role(request.user, FINANCE_ROLES)
+
+
+class FinanceWriteOwnRead(BasePermission):
+    """Contribuições: qualquer pessoa autenticada lê (o queryset mostra só as suas);
+    registar e editar = tesouraria; apagar = admin, tesoureiro."""
+
+    def has_permission(self, request, view):
+        user = request.user
+        if not (user and user.is_authenticated):
+            return False
+        if request.method in SAFE_METHODS:
+            return True
+        if request.method == "DELETE":
+            self.message = "Só o tesoureiro ou um administrador pode apagar contribuições."
+            return has_role(user, FINANCE_DELETE_ROLES)
+        self.message = "Só a tesouraria, o padre ou um administrador pode registar contribuições."
+        return has_role(user, FINANCE_ROLES)

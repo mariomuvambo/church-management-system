@@ -23,6 +23,7 @@ import {
     markNotificationRead,
 } from "../../services/notifications";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
+import { refreshUnreadCount, setUnreadCount } from "../../hooks/useUnreadCount";
 import { canManageMembers } from "../../utils/permissions";
 import Colors, { fonts } from "../../theme/colors";
 import type { AppNotification, NotificationKind } from "../../types/notifications";
@@ -69,7 +70,9 @@ export default function NotificationsScreen() {
 
     const load = useCallback(async () => {
         try {
-            setItems(await getNotifications());
+            const list = await getNotifications();
+            setItems(list);
+            setUnreadCount(list.filter((n) => !n.read).length);
             setError(null);
         } catch {
             setError("Não foi possível carregar as notificações. Puxe para baixo para tentar de novo.");
@@ -96,13 +99,17 @@ export default function NotificationsScreen() {
     const open = async (n: AppNotification) => {
         if (!n.read) {
             setItems((list) => list.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
-            markNotificationRead(n.id).catch(() => {});
+            // Calculado fora do setItems: atualizar outros componentes durante
+            // uma renderização dava o aviso "Cannot update a component…"
+            setUnreadCount(items.filter((x) => !x.read && x.id !== n.id).length);
+            markNotificationRead(n.id).then(refreshUnreadCount).catch(() => {});
         }
         if (typeof n.data?.route === "string") router.push(n.data.route as any);
     };
 
     const readAll = async () => {
         setItems((list) => list.map((x) => ({ ...x, read: true })));
+        setUnreadCount(0);
         markAllNotificationsRead().catch(load);
     };
 
