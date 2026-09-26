@@ -21,3 +21,7 @@ export const isParishStaff = has(STAFF_ROLES);
 // Ver saldo, receitas, despesas e metas
 export const FINANCE_ROLES: UserRole[] = ["ADMIN", "PADRE", "TESOUREIRO"];
 export const canSeeFinance = has(FINANCE_ROLES);
+
+// Apagar registos financeiros
+export const FINANCE_DELETE_ROLES: UserRole[] = ["ADMIN", "TESOUREIRO"];
+export const canDeleteFinance = has(FINANCE_DELETE_ROLES);

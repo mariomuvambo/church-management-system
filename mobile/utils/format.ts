@@ -40,3 +40,23 @@ export const whatsappUrl = (phone?: string | null): string | null => {
 
 export const initials = (first?: string, last?: string): string =>
     `${first?.[0] ?? ""}${last?.[0] ?? ""}`.toUpperCase() || "?";
+
+// 125000.5 (ou "125000.50" vindo do Django) -> "125 000,50 MT"
+export const formatMoney = (value: unknown, withCurrency = true) => {
+    const n = Number(value ?? 0);
+    if (!Number.isFinite(n)) return withCurrency ? "— MT" : "—";
+    const [int, dec] = Math.abs(n).toFixed(2).split(".");
+    const text = `${n < 0 ? "−" : ""}${int.replace(/\B(?=(\d{3})+(?!\d))/g, " ")},${dec}`;
+    return withCurrency ? `${text} MT` : text;
+};
+
+// "1 500,50" ou "1500.50" -> "1500.50" (formato que a API espera), ou null se inválido
+export const parseMoney = (text: string): string | null => {
+    const clean = text.replace(/\s/g, "").replace(/MT$/i, "");
+    if (!clean) return null;
+    // Se tem vírgula, a vírgula é o separador decimal e os pontos são milhares
+    const normalized = clean.includes(",") ? clean.replace(/\./g, "").replace(",", ".") : clean;
+    if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
+    const n = Number(normalized);
+    return n > 0 ? n.toFixed(2) : null;
+};

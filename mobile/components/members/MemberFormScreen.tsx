@@ -21,6 +21,7 @@ import {
 import ScreenHero from "../layout/ScreenHero";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { canManageMembers } from "../../utils/permissions";
+import type { UserRole } from "../../types/members";
 import Colors, { fonts } from "../../theme/colors";
 
 type Props = {
@@ -29,6 +30,8 @@ type Props = {
     loading?: boolean;
     // Texto mostrado a quem não tem permissão (varia por módulo)
     blockedText?: string;
+    // Quem pode abrir o formulário. Por defeito: secretaria, padre, admin
+    canAccess?: (role?: UserRole | null) => boolean;
     children: (helpers: { setDirty: (d: boolean) => void }) => ReactNode;
 };
 
@@ -37,6 +40,7 @@ export default function MemberFormScreen({
     subtitle,
     loading,
     blockedText = "Só a secretaria, o padre ou um administrador pode registar e editar membros.",
+    canAccess = canManageMembers,
     children,
 }: Props) {
     const insets = useSafeAreaInsets();
@@ -61,7 +65,7 @@ export default function MemberFormScreen({
         );
     };
 
-    const blocked = !userLoading && !canManageMembers(user?.role);
+    const blocked = !userLoading && !canAccess(user?.role);
 
     return (
         <View style={styles.screen}>
