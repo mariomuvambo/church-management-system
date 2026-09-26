@@ -1,137 +1,70 @@
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
-} from "react-native";
-
 import { useEffect, useState } from "react";
-import { useLocalSearchParams, router } from "expo-router";
+import { View, Text, Pressable, StyleSheet } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 
-import {
-  getExpense,
-  updateExpense,
-  deleteExpense,
-} from "../../../services/expenses";
-
-
+import ExpenseForm from "../../../components/finance/ExpenseForm";
+import MemberFormScreen from "../../../components/members/MemberFormScreen";
+import { getExpense, updateExpense, type Expense } from "../../../services/finance";
+import { canSeeFinance } from "../../../utils/permissions";
+import Colors from "../../../theme/colors";
 
 export default function EditExpenseScreen() {
+    const { id } = useLocalSearchParams<{ id: string }>();
+    const expenseId = Number(id);
 
-  const { id } = useLocalSearchParams();
+    const [item, setItem] = useState<Expense | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
 
-  const [description, setDescription] = useState("");
-  const [amount, setAmount] = useState("");
-  const [supplier, setSupplier] = useState("");
-  const [invoice, setInvoice] = useState("");
+    const load = () => {
+        setLoading(true);
+        setFailed(false);
+        getExpense(expenseId)
+            .then(setItem)
+            .catch(() => setFailed(true))
+            .finally(() => setLoading(false));
+    };
 
-  useEffect(() => {
-    loadExpense();
-  }, []);
+    useEffect(load, [expenseId]);
 
-  const loadExpense = async () => {
-    const data = await getExpense(Number(id));
-
-    setDescription(data.description);
-    setAmount(String(data.amount));
-    setSupplier(data.supplier || "");
-    setInvoice(data.invoice_number || "");
-  };
-
-  const handleUpdate = async () => {
-    try {
-      await updateExpense(Number(id), {
-        description,
-        amount: Number(amount),
-        supplier,
-        invoice_number: invoice,
-        });
-
-      Alert.alert("Sucesso", "Despesa atualizada");
-      router.back();
-
-    } catch (error: any) {
-
-  console.log(
-    "STATUS:",
-    error.response?.status
-  );
-
-  console.log(
-    "DATA:",
-    error.response?.data
-  );
-
-  Alert.alert(
-    "Erro",
-    JSON.stringify(
-      error.response?.data
-    )
-  );
-}
-  };
-
-  return (
-    <View style={styles.container}>
-
-      <Text style={styles.title}>Editar Despesa</Text>
-
-      <TextInput
-        value={description}
-        onChangeText={setDescription}
-        style={styles.input}
-        placeholder="Descrição"
-      />
-
-      <TextInput
-        value={amount}
-        onChangeText={setAmount}
-        style={styles.input}
-        keyboardType="numeric"
-        placeholder="Valor"
-      />
-
-      <TextInput
-        value={supplier}
-        onChangeText={setSupplier}
-        style={styles.input}
-        placeholder="Fornecedor"
-      />
-
-      <TextInput
-        value={invoice}
-        onChangeText={setInvoice}
-        style={styles.input}
-        placeholder="Factura"
-      />
-
-      <TouchableOpacity style={styles.btn} onPress={handleUpdate}>
-        <Text style={{ color: "#fff" }}>Guardar Alterações</Text>
-      </TouchableOpacity>
-
-    </View>
-  );
+    return (
+        <MemberFormScreen
+            title="Corrigir despesa"
+            subtitle={item?.description ?? "A carregar…"}
+            loading={loading}
+            canAccess={canSeeFinance}
+            blockedText="Só a tesouraria, o padre ou um administrador pode corrigir despesas."
+        >
+            {({ setDirty }) =>
+                failed || !item ? (
+                    <View style={styles.error}>
+                        <Ionicons name="cloud-offline-outline" size={36} color={Colors.muted} />
+                        <Text style={styles.errorText}>Não foi possível carregar esta despesa.</Text>
+                        <Pressable style={styles.retry} onPress={load}>
+                            <Text style={styles.retryText}>Tentar de novo</Text>
+                        </Pressable>
+                    </View>
+                ) : (
+                    <ExpenseForm
+                        initial={item}
+                        submitLabel="Guardar correção"
+                        onDirtyChange={setDirty}
+                        onSubmit={async (data) => {
+                            await updateExpense(expenseId, data);
+                            setDirty(false);
+                            router.back();
+                        }}
+                    />
+                )
+            }
+        </MemberFormScreen>
+    );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20 },
-  title: { fontSize: 20, fontWeight: "bold", marginBottom: 15 },
-
-  input: {
-    borderWidth: 1,
-    borderColor: "#ddd",
-    padding: 12,
-    marginBottom: 10,
-    borderRadius: 8,
-  },
-
-  btn: {
-    backgroundColor: "#2563eb",
-    padding: 12,
-    borderRadius: 8,
-    alignItems: "center",
-    marginTop: 10,
-  },
+    error: { alignItems: "center", paddingTop: 60, gap: 12 },
+    errorText: { fontSize: 15, color: Colors.muted, textAlign: "center" },
+    retry: { height: 46, paddingHorizontal: 20, borderRadius: 14, backgroundColor: Colors.wine, alignItems: "center", justifyContent: "center" },
+    retryText: { color: Colors.ivory, fontWeight: "700", fontSize: 15 },
 });

@@ -1,155 +1,107 @@
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
-} from "react-native";
+import { useEffect, useState } from "react";
+import { View, Text, StyleSheet } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
 
-import {
-  useState,
-} from "react";
+import MemberFormScreen from "../../../../components/members/MemberFormScreen";
+import { AmountInput, apiErrors, Field, FormBanner, FormInput, FormSection, SubmitButton } from "../../../../components/forms/FormKit";
+import { addGoalContribution, getGoal, type FinancialGoal } from "../../../../services/finance";
+import { canSeeFinance } from "../../../../utils/permissions";
+import { formatMoney, parseMoney } from "../../../../utils/format";
+import Colors from "../../../../theme/colors";
 
-import {
-  useLocalSearchParams,
-  router,
-} from "expo-router";
+type Errors = Partial<Record<"amount" | "contributor_name" | "goal" | "general", string>>;
 
-import {
-  createGoalContribution,
-} from "../../../../services/goalContributions";
+export default function ContributeToGoalScreen() {
+    const { id } = useLocalSearchParams<{ id: string }>();
+    const goalId = Number(id);
 
-export default function ContributeScreen() {
+    const [goal, setGoal] = useState<FinancialGoal | null>(null);
+    const [name, setName] = useState("");
+    const [amount, setAmount] = useState("");
+    const [errors, setErrors] = useState<Errors>({});
+    const [saving, setSaving] = useState(false);
 
-  const { id } =
-    useLocalSearchParams();
+    useEffect(() => {
+        getGoal(goalId).then(setGoal).catch(() => {});
+    }, [goalId]);
 
-  const [amount, setAmount] =
-    useState("");
+    const missing = goal ? Math.max(0, Number(goal.target_amount) - Number(goal.current_amount)) : 0;
 
-  const [contributorName, setContributorName] =
-    useState("");
+    const submit = async (setDirty: (d: boolean) => void) => {
+        const value = parseMoney(amount);
+        if (!value) return setErrors({ amount: "Escreva um valor maior que zero." });
+        setSaving(true);
+        setErrors({});
+        try {
+            await addGoalContribution({ goal: goalId, amount: value, contributor_name: name.trim() || "Anónimo" });
+            setDirty(false);
+            router.back();
+        } catch (err) {
+            setErrors(apiErrors(err, ["amount", "contributor_name", "goal"]));
+        } finally {
+            setSaving(false);
+        }
+    };
 
-  const [loading, setLoading] =
-    useState(false);
+    return (
+        <MemberFormScreen
+            title="Registar contributo"
+            subtitle={goal?.title ?? "A carregar…"}
+            canAccess={canSeeFinance}
+            blockedText="Só a tesouraria, o padre ou um administrador pode registar contributos."
+        >
+            {({ setDirty }) => (
+                <View>
+                    <FormBanner message={errors.general ?? errors.goal} />
 
-  const handleSubmit = async () => {
+                    {goal ? (
+                        <View style={styles.info}>
+                            <Text style={styles.infoText}>
+                                Já juntados <Text style={styles.strong}>{formatMoney(goal.current_amount)}</Text> de{" "}
+                                {formatMoney(goal.target_amount)}. Faltam <Text style={styles.strong}>{formatMoney(missing)}</Text>.
+                            </Text>
+                        </View>
+                    ) : null}
 
-    if (!amount) {
+                    <FormSection title="O contributo">
+                        <Field label="Valor" required error={errors.amount}>
+                            <AmountInput
+                                value={amount}
+                                onChangeText={(t) => {
+                                    setAmount(t);
+                                    setDirty(true);
+                                    if (errors.amount) setErrors((e) => ({ ...e, amount: undefined }));
+                                }}
+                                hasError={!!errors.amount}
+                            />
+                        </Field>
+                        <Field label="De quem" hint="vazio = Anónimo" error={errors.contributor_name}>
+                            <FormInput
+                                icon="person-outline"
+                                value={name}
+                                onChangeText={(t) => {
+                                    setName(t);
+                                    setDirty(true);
+                                }}
+                                placeholder="Ex.: Família Machava, Grupo de jovens"
+                            />
+                        </Field>
+                    </FormSection>
 
-      Alert.alert(
-        "Erro",
-        "Informe o valor da contribuição"
-      );
+                    <Text style={styles.note}>
+                        Um contributo registado não se pode editar nem apagar. Para corrigir um engano, registe um acerto.
+                    </Text>
 
-      return;
-    }
-
-    try {
-
-      setLoading(true);
-
-      await createGoalContribution({
-        goal: Number(id),
-        amount: Number(amount),
-        contributor_name:
-          contributorName,
-      });
-
-      Alert.alert(
-        "Sucesso",
-        "Contribuição registrada"
-      );
-
-      router.back();
-
-    } catch (error) {
-
-      console.log(error);
-
-      Alert.alert(
-        "Erro",
-        "Não foi possível registrar a contribuição"
-      );
-
-    } finally {
-
-      setLoading(false);
-    }
-  };
-
-  return (
-
-    <View style={styles.container}>
-
-      <Text style={styles.title}>
-        Nova Contribuição
-      </Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Nome do contribuinte"
-        value={contributorName}
-        onChangeText={setContributorName}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Valor"
-        keyboardType="numeric"
-        value={amount}
-        onChangeText={setAmount}
-      />
-
-      <TouchableOpacity
-        style={styles.button}
-        onPress={handleSubmit}
-        disabled={loading}
-      >
-        <Text style={styles.buttonText}>
-          {loading
-            ? "Salvando..."
-            : "Registrar Contribuição"}
-        </Text>
-      </TouchableOpacity>
-
-    </View>
-  );
+                    <SubmitButton label="Registar contributo" onPress={() => submit(setDirty)} loading={saving} />
+                </View>
+            )}
+        </MemberFormScreen>
+    );
 }
 
 const styles = StyleSheet.create({
-
-  container: {
-    flex: 1,
-    padding: 20,
-  },
-
-  title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    marginBottom: 20,
-  },
-
-  input: {
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 15,
-    backgroundColor: "#fff",
-  },
-
-  button: {
-    backgroundColor: "#16a34a",
-    padding: 15,
-    borderRadius: 8,
-    alignItems: "center",
-  },
-
-  buttonText: {
-    color: "#fff",
-    fontWeight: "bold",
-  },
-
+    info: { marginTop: 20, padding: 14, borderRadius: 14, backgroundColor: "rgba(201,162,74,0.12)", borderWidth: 1, borderColor: "rgba(201,162,74,0.4)" },
+    infoText: { fontSize: 14, color: Colors.ink, lineHeight: 20 },
+    strong: { fontWeight: "800" },
+    note: { fontSize: 13, color: Colors.muted, textAlign: "center", marginTop: 16, lineHeight: 19 },
 });

@@ -221,13 +221,13 @@ export default function EventsScreen() {
                 keyboardDismissMode="on-drag"
                 showsVerticalScrollIndicator={false}
                 refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.gold} colors={[Colors.wine]} />}
-                contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + (canCreate ? 110 : 32) }]}
+                contentContainerStyle={[styles.content, { paddingBottom: (canCreate ? 110 : 32) }]}
             />
 
             {canCreate && (
                 <Pressable
                     onPress={() => router.push("/events/create")}
-                    style={({ pressed }) => [styles.fab, { bottom: insets.bottom + 20 }, pressed && { transform: [{ scale: 0.96 }] }]}
+                    style={({ pressed }) => [styles.fab, { bottom: 20 }, pressed && { transform: [{ scale: 0.96 }] }]}
                     accessibilityRole="button"
                     accessibilityLabel="Criar evento"
                 >

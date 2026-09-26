@@ -1,216 +1,70 @@
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  ActivityIndicator,
-  Switch,
-} from "react-native";
+import { useEffect, useState } from "react";
+import { View, Text, Pressable, StyleSheet } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 
-import {
-  useEffect,
-  useState,
-} from "react";
-
-import {
-  useLocalSearchParams,
-  router,
-} from "expo-router";
-
-import {
-  getGoalById,
-  updateGoal,
-} from "../../../../services/goals";
+import GoalForm from "../../../../components/finance/GoalForm";
+import MemberFormScreen from "../../../../components/members/MemberFormScreen";
+import { getGoal, updateGoal, type FinancialGoal } from "../../../../services/finance";
+import { canSeeFinance } from "../../../../utils/permissions";
+import Colors from "../../../../theme/colors";
 
 export default function EditGoalScreen() {
+    const { id } = useLocalSearchParams<{ id: string }>();
+    const goalId = Number(id);
 
-  const { id } =
-    useLocalSearchParams();
+    const [goal, setGoal] = useState<FinancialGoal | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
 
-  const [loading, setLoading] =
-    useState(true);
+    const load = () => {
+        setLoading(true);
+        setFailed(false);
+        getGoal(goalId)
+            .then(setGoal)
+            .catch(() => setFailed(true))
+            .finally(() => setLoading(false));
+    };
 
-  const [title, setTitle] =
-    useState("");
-
-  const [targetAmount, setTargetAmount] =
-    useState("");
-
-  const [active, setActive] =
-    useState(true);
-
-  useEffect(() => {
-
-    loadGoal();
-
-  }, []);
-
-  const loadGoal = async () => {
-
-    try {
-
-      const goal =
-        await getGoalById(Number(id));
-
-      setTitle(goal.title);
-
-      setTargetAmount(
-        goal.target_amount.toString()
-      );
-
-      setActive(goal.active);
-
-    } catch (error) {
-
-      console.log(error);
-
-    } finally {
-
-      setLoading(false);
-
-    }
-
-  };
-
-  const saveGoal = async () => {
-
-    try {
-
-      await updateGoal(
-        Number(id),
-        {
-          title,
-          target_amount:
-            Number(targetAmount),
-          active,
-        }
-      );
-
-      router.back();
-
-    } catch (error) {
-
-      console.log(error);
-
-    }
-
-  };
-
-  if (loading) {
+    useEffect(load, [goalId]);
 
     return (
-
-      <View style={styles.center}>
-
-        <ActivityIndicator size="large"/>
-
-      </View>
-
+        <MemberFormScreen
+            title="Editar meta"
+            subtitle={goal?.title ?? "A carregar…"}
+            loading={loading}
+            canAccess={canSeeFinance}
+            blockedText="Só a tesouraria, o padre ou um administrador pode editar metas."
+        >
+            {({ setDirty }) =>
+                failed || !goal ? (
+                    <View style={styles.error}>
+                        <Ionicons name="cloud-offline-outline" size={36} color={Colors.muted} />
+                        <Text style={styles.errorText}>Não foi possível carregar esta meta.</Text>
+                        <Pressable style={styles.retry} onPress={load}>
+                            <Text style={styles.retryText}>Tentar de novo</Text>
+                        </Pressable>
+                    </View>
+                ) : (
+                    <GoalForm
+                        initial={goal}
+                        submitLabel="Guardar alterações"
+                        onDirtyChange={setDirty}
+                        onSubmit={async (data) => {
+                            await updateGoal(goalId, data);
+                            setDirty(false);
+                            router.back();
+                        }}
+                    />
+                )
+            }
+        </MemberFormScreen>
     );
-
-  }
-
-  return (
-
-    <View style={styles.container}>
-
-      <Text style={styles.title}>
-        Editar Meta
-      </Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Título"
-        value={title}
-        onChangeText={setTitle}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Valor alvo"
-        keyboardType="numeric"
-        value={targetAmount}
-        onChangeText={setTargetAmount}
-      />
-
-      <View style={styles.switchRow}>
-
-        <Text>
-          Meta Ativa
-        </Text>
-
-        <Switch
-          value={active}
-          onValueChange={setActive}
-        />
-
-      </View>
-
-      <TouchableOpacity
-        style={styles.button}
-        onPress={saveGoal}
-      >
-
-        <Text style={styles.buttonText}>
-          Guardar Alterações
-        </Text>
-
-      </TouchableOpacity>
-
-    </View>
-
-  );
-
 }
 
 const styles = StyleSheet.create({
-
-  container:{
-    flex:1,
-    padding:20,
-    backgroundColor:"#f8fafc",
-  },
-
-  center:{
-    flex:1,
-    justifyContent:"center",
-    alignItems:"center",
-  },
-
-  title:{
-    fontSize:24,
-    fontWeight:"bold",
-    marginBottom:20,
-  },
-
-  input:{
-    backgroundColor:"#fff",
-    borderWidth:1,
-    borderColor:"#ddd",
-    borderRadius:8,
-    padding:12,
-    marginBottom:15,
-  },
-
-  switchRow:{
-    flexDirection:"row",
-    justifyContent:"space-between",
-    alignItems:"center",
-    marginBottom:20,
-  },
-
-  button:{
-    backgroundColor:"#2563eb",
-    padding:15,
-    borderRadius:10,
-    alignItems:"center",
-  },
-
-  buttonText:{
-    color:"#fff",
-    fontWeight:"bold",
-    fontSize:16,
-  },
-
+    error: { alignItems: "center", paddingTop: 60, gap: 12 },
+    errorText: { fontSize: 15, color: Colors.muted, textAlign: "center" },
+    retry: { height: 46, paddingHorizontal: 20, borderRadius: 14, backgroundColor: Colors.wine, alignItems: "center", justifyContent: "center" },
+    retryText: { color: Colors.ivory, fontWeight: "700", fontSize: 15 },
 });

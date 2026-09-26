@@ -196,13 +196,13 @@ export default function GroupsScreen() {
                 keyboardDismissMode="on-drag"
                 showsVerticalScrollIndicator={false}
                 refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.gold} colors={[Colors.wine]} />}
-                contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + (canCreate ? 110 : 32) }]}
+                contentContainerStyle={[styles.content, { paddingBottom: (canCreate ? 110 : 32) }]}
             />
 
             {canCreate && (
                 <Pressable
                     onPress={() => router.push("/groups/create")}
-                    style={({ pressed }) => [styles.fab, { bottom: insets.bottom + 20 }, pressed && { transform: [{ scale: 0.96 }] }]}
+                    style={({ pressed }) => [styles.fab, { bottom: 20 }, pressed && { transform: [{ scale: 0.96 }] }]}
                     accessibilityRole="button"
                     accessibilityLabel="Criar grupo"
                 >

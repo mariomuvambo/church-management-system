@@ -238,7 +238,7 @@ export default function MembersScreen() {
                 }
                 contentContainerStyle={[
                     styles.content,
-                    { paddingBottom: insets.bottom + (canManage ? 110 : 32) },
+                    { paddingBottom: (canManage ? 110 : 32) },
                 ]}
             />
 
@@ -247,7 +247,7 @@ export default function MembersScreen() {
                     onPress={() => router.push("/members/create")}
                     style={({ pressed }) => [
                         styles.fab,
-                        { bottom: insets.bottom + 20 },
+                        { bottom: 20 },
                         pressed && { transform: [{ scale: 0.96 }] },
                     ]}
                     accessibilityRole="button"

@@ -15,7 +15,7 @@ import ExpenseCategoryChart from "../../components/reports/ExpenseCategoryChart"
 import MonthlyExpenseChart from "../../components/reports/MonthlyExpenseChart";
 
 import { getFinancialReport } from "../../services/reports";
-import { getGoals } from "../../services/goals";
+import { getGoals } from "../../services/finance";
 import { getMonthlySummary } from "../../services/monthlyReport";
 import { generateFinancialPDF } from "../../services/pdfReport";
 
