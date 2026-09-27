@@ -1,56 +1,22 @@
-# dashboard/tests.py
-
-from rest_framework.test import APITestCase
-from rest_framework import status
-
-from accounts.models import User
-from members.models import Member
+from accounts.testing import ParishTestCase
 
 
-class DashboardTests(APITestCase):
+class DashboardTests(ParishTestCase):
 
-    def setUp(self):
+    def test_membro_nao_ve_o_painel(self):
+        self.assertEqual(self.as_user(self.membro).get("/api/dashboard/").status_code, 403)
 
-        self.user = User.objects.create_user(
-            username="admin",
-            email="admin@test.com",
-            password="admin123"
-        )
+    def test_secretaria_ve_a_comunidade_mas_nao_o_dinheiro(self):
+        r = self.as_user(self.secretario).get("/api/dashboard/")
+        self.assertEqual(r.status_code, 200)
+        self.assertIsNone(r.json()["finance"])
+        self.assertEqual(r.json()["goals"], [])
 
-        login = self.client.post(
-            "/api/auth/login/",
-            {
-                "email": "admin@test.com",
-                "password": "admin123"
-            },
-            format="json"
-        )
+    def test_tesouraria_ve_o_dinheiro(self):
+        r = self.as_user(self.tesoureiro).get("/api/dashboard/")
+        self.assertEqual(r.status_code, 200)
+        self.assertIsNotNone(r.json()["finance"])
 
-        token = login.data["access"]
-
-        self.client.credentials(
-            HTTP_AUTHORIZATION=f"Bearer {token}"
-        )
-
-    def test_dashboard(self):
-
-        Member.objects.create(
-            first_name="Mario",
-            last_name="Muvambo",
-            gender="M",
-            phone="840000000"
-        )
-
-        response = self.client.get(
-            "/api/dashboard/"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
-
-        self.assertEqual(
-            response.data["members"],
-            1
-        )
+    def test_progresso_nunca_passa_dos_100(self):
+        r = self.as_user(self.admin).get("/api/dashboard/")
+        self.assertLessEqual(r.json()["parish_progress"]["percent"], 100)

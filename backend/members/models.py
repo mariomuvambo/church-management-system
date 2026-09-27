@@ -1,8 +1,7 @@
-from django.db import models
-
 # Create your models here.
-from django.db import models
+import uuid
 
+from django.db import models, transaction
 
 class Family(models.Model):
 

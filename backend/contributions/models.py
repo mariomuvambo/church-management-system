@@ -1,9 +1,8 @@
-from django.db import models
+
 from django.conf import settings
 from members.models import Member
-
 import uuid
-from django.db import transaction
+from django.db import models, transaction;
 
 
 class ContributionCategory(models.Model):

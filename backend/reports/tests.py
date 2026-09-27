@@ -1,90 +1,30 @@
-from django.urls import reverse
-from rest_framework import status
-from rest_framework.test import APITestCase
-from django.contrib.auth import get_user_model
+from datetime import date
+from decimal import Decimal
 
-User = get_user_model()
+from accounts.testing import ParishTestCase
+from finance.models import Expense, ExpenseCategory
+
+ENDPOINTS = [
+    "/api/reports/parish-summary/",
+    "/api/reports/finance/",
+    "/api/reports/dashboard/",
+    "/api/reports/charts/",
+    "/api/reports/analytics/",
+]
 
 
-class ReportsTests(APITestCase):
+class ReportsTests(ParishTestCase):
 
-    def setUp(self):
+    def test_relatorios_so_para_a_tesouraria(self):
+        for url in ENDPOINTS:
+            with self.subTest(url=url):
+                self.assertEqual(self.as_user(self.membro).get(url).status_code, 403)
+                self.assertEqual(self.as_user(self.secretario).get(url).status_code, 403)
+                self.assertEqual(self.as_user(self.tesoureiro).get(url).status_code, 200)
 
-        self.user = User.objects.create_user(
-            username="admin",
-            password="admin123"
-        )
-
-        self.client.force_authenticate(
-            self.user
-        )
-
-    def test_parish_summary_report(self):
-
-        response = self.client.get(
-            "/api/reports/parish-summary/"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
-
-    def test_finance_report(self):
-
-        response = self.client.get(
-            "/api/reports/finance/"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
-
-    def test_dashboard_report(self):
-
-        response = self.client.get(
-            "/api/reports/dashboard/"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
-
-        self.assertIn(
-            "overview",
-            response.data
-        )
-
-    def test_charts_report(self):
-
-        response = self.client.get(
-            "/api/reports/charts/"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
-
-        self.assertIn(
-            "contributions_over_time",
-            response.data
-        )
-
-    def test_analytics_report(self):
-
-        response = self.client.get(
-            "/api/reports/analytics/"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
-
-        self.assertIn(
-            "financial_health",
-            response.data
-        )
+    def test_relatorio_financeiro_conta_as_despesas(self):
+        # Antes as despesas estavam escritas como 0
+        cat = ExpenseCategory.objects.create(name="Luz")
+        Expense.objects.create(category=cat, description="Conta", amount=Decimal("1200"), expense_date=date.today())
+        r = self.as_user(self.tesoureiro).get("/api/reports/finance/")
+        self.assertEqual(Decimal(str(r.json()["expense"])), Decimal("1200"))

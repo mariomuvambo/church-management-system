@@ -1,97 +1,70 @@
-from rest_framework.test import APITestCase
-from rest_framework import status
+from accounts.codes import issue_code
+from accounts.models import AccessCode
+from accounts.testing import PASSWORD, ParishTestCase
 
-from accounts.models import User
+
+class AuthTests(ParishTestCase):
+
+    def test_login_devolve_tokens(self):
+        r = self.client.post("/api/auth/login/", {"email": "membro@test.org", "password": PASSWORD})
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("access", r.json())
+
+    def test_me_inclui_a_ficha_de_membro(self):
+        r = self.as_user(self.membro).get("/api/auth/me/")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["member"]["id"], self.member.id)
+
+    def test_registo_publico_esta_fechado(self):
+        data = {"username": "novo", "email": "novo@test.org", "password": PASSWORD, "first_name": "N", "last_name": "V"}
+        self.assertIn(self.client.post("/api/auth/register/", data).status_code, (401, 403))
+        self.assertEqual(self.as_user(self.membro).post("/api/auth/register/", data).status_code, 403)
+
+    def test_so_admin_ve_utilizadores(self):
+        self.assertEqual(self.as_user(self.secretario).get("/api/auth/users/").status_code, 403)
+        self.assertEqual(self.as_user(self.admin).get("/api/auth/users/").status_code, 200)
+
+    def test_admin_nao_muda_o_proprio_papel(self):
+        r = self.as_user(self.admin).patch(f"/api/auth/users/{self.admin.id}/", {"role": "MEMBRO"})
+        self.assertEqual(r.status_code, 400)
 
 
-class AuthenticationTests(APITestCase):
+class InviteAndCodesTests(ParishTestCase):
 
-    def test_register_user(self):
+    def test_convite_e_ativacao(self):
+        self.other_member.email = "joao@test.org"
+        self.other_member.save()
 
-        data = {
-            "username": "mario",
-            "first_name": "Mario",
-            "last_name": "Muvambo",
-            "email": "mario@test.com",
-            "password": "admin123"
-        }
+        r = self.as_user(self.secretario).post(f"/api/members/{self.other_member.id}/invite/")
+        self.assertEqual(r.status_code, 201)
+        code = r.json()["code"]
 
-        response = self.client.post(
-            "/api/auth/register/",
-            data,
-            format="json"
-        )
+        self.as_user(None)
+        r = self.client.post("/api/auth/activate/", {"email": "joao@test.org", "code": code, "password": "OutraSenha!2026"})
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("access", r.json())
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_201_CREATED
-        )
+        r = self.client.post("/api/auth/login/", {"email": "joao@test.org", "password": "OutraSenha!2026"})
+        self.assertEqual(r.status_code, 200)
 
-        self.assertEqual(
-            User.objects.count(),
-            1
-        )
+    def test_membro_nao_pode_convidar(self):
+        r = self.as_user(self.membro).post(f"/api/members/{self.other_member.id}/invite/")
+        self.assertEqual(r.status_code, 403)
 
-    def test_login_user(self):
+    def test_codigo_errado_e_recusado(self):
+        issue_code(self.membro, AccessCode.Purpose.RESET)
+        r = self.client.post("/api/auth/reset-password/", {"email": "membro@test.org", "code": "000000", "password": "NovaSenha!2026"})
+        self.assertEqual(r.status_code, 400)
 
-        User.objects.create_user(
-            username="admin",
-            email="admin@test.com",
-            password="admin123"
-        )
+    def test_recuperacao_de_senha(self):
+        code, _ = issue_code(self.membro, AccessCode.Purpose.RESET)
+        r = self.client.post("/api/auth/reset-password/", {"email": "membro@test.org", "code": code, "password": "NovaSenha!2026"})
+        self.assertEqual(r.status_code, 200)
+        self.membro.refresh_from_db()
+        self.assertTrue(self.membro.check_password("NovaSenha!2026"))
 
-        response = self.client.post(
-            "/api/auth/login/",
-            {
-                "email": "admin@test.com",
-                "password": "admin123"
-            },
-            format="json"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
-
-        self.assertIn(
-            "access",
-            response.data
-        )
-
-    def test_get_profile(self):
-
-        User.objects.create_user(
-            username="admin",
-            email="admin@test.com",
-            password="admin123"
-        )
-
-        login = self.client.post(
-            "/api/auth/login/",
-            {
-                "email": "admin@test.com",
-                "password": "admin123"
-            },
-            format="json"
-        )
-
-        token = login.data["access"]
-
-        self.client.credentials(
-            HTTP_AUTHORIZATION=f"Bearer {token}"
-        )
-
-        response = self.client.get(
-            "/api/auth/me/"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
-
-        self.assertEqual(
-            response.data["email"],
-            "admin@test.com"
-        )
+    def test_esqueci_a_senha_nao_revela_se_o_email_existe(self):
+        a = self.client.post("/api/auth/forgot-password/", {"email": "membro@test.org"})
+        b = self.client.post("/api/auth/forgot-password/", {"email": "nao.existe@test.org"})
+        self.assertEqual(a.status_code, 200)
+        self.assertEqual(a.json(), b.json())

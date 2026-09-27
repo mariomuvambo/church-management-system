@@ -1,61 +1,35 @@
-from rest_framework.test import APITestCase
-from rest_framework import status
-
-from accounts.models import User
+from accounts.testing import ParishTestCase
+from members.models import Member
 
 
-class MemberApiTest(APITestCase):
+class MemberTests(ParishTestCase):
 
-    def setUp(self):
+    def test_membro_so_ve_a_propria_ficha(self):
+        rows = self.rows(self.as_user(self.membro).get("/api/members/"))
+        self.assertEqual([m["id"] for m in rows], [self.member.id])
 
-        self.user = User.objects.create_user(
-            email="admin@test.com",
-            username="admin",
-            password="admin123"
-        )
+    def test_membro_nao_abre_a_ficha_de_outro(self):
+        r = self.as_user(self.membro).get(f"/api/members/{self.other_member.id}/")
+        self.assertEqual(r.status_code, 404)
 
-        response = self.client.post(
-            "/api/auth/login/",
-            {
-                "email": "admin@test.com",
-                "password": "admin123"
-            },
-            format="json"
-        )
+    def test_equipa_ve_todos(self):
+        rows = self.rows(self.as_user(self.catequista).get("/api/members/"))
+        self.assertEqual(len(rows), 2)
 
-        token = response.data["access"]
+    def test_quem_pode_registar(self):
+        data = {"first_name": "Rita", "last_name": "Sitoe", "gender": "F"}
+        self.assertEqual(self.as_user(self.secretario).post("/api/members/", data).status_code, 201)
+        self.assertEqual(self.as_user(self.tesoureiro).post("/api/members/", data).status_code, 403)
+        self.assertEqual(self.as_user(self.membro).post("/api/members/", data).status_code, 403)
 
-        self.client.credentials(
-            HTTP_AUTHORIZATION=f"Bearer {token}"
-        )
+    def test_codigo_de_membro_e_gerado_e_unico(self):
+        a = Member.objects.create(first_name="X", last_name="Y", gender="M")
+        b = Member.objects.create(first_name="Z", last_name="W", gender="F")
+        self.assertTrue(a.member_code.startswith("MEM"))
+        self.assertNotEqual(a.member_code, b.member_code)
 
-    def test_get_members(self):
-
-        response = self.client.get(
-            "/api/members/"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
-
-    def test_create_member(self):
-
-        data = {
-            "first_name": "Mario",
-            "last_name": "Muvambo",
-            "gender": "M",
-            "phone": "840000000"
-        }
-
-        response = self.client.post(
-            "/api/members/",
-            data,
-            format="json"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_201_CREATED
-        )
+    def test_eliminar_desativa_em_vez_de_apagar(self):
+        self.assertEqual(self.as_user(self.secretario).delete(f"/api/members/{self.other_member.id}/").status_code, 403)
+        self.assertEqual(self.as_user(self.padre).delete(f"/api/members/{self.other_member.id}/").status_code, 204)
+        self.other_member.refresh_from_db()
+        self.assertFalse(self.other_member.active)
