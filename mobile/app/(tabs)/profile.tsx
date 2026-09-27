@@ -123,6 +123,15 @@ export default function ProfileScreen() {
                             </View>
                         )}
 
+                        {user.member && (
+                            <MenuItem
+                                icon="document-text-outline"
+                                title="As minhas certidões"
+                                subtitle="Abrir e partilhar os documentos emitidos"
+                                onPress={() => router.push("/certificates")}
+                            />
+                        )}
+
                         {/* ---------- Notificações (TODOS) ---------- */}
                         <Text style={styles.sectionTitle}>Notificações</Text>
                         <EmailNotificationsToggle

@@ -303,6 +303,18 @@ export default function MemberDetails() {
                                 onPress={() => router.push(`/members/edit/${member.id}`)}
                             >
                                 <Ionicons name="create-outline" size={18} color={Colors.ivory} />
+                                <Pressable
+                                style={({ pressed }) => [styles.primaryBtn, styles.actionBtn, pressed && { opacity: 0.9 }]}
+                                onPress={() =>
+                                    router.push({
+                                        pathname: "/certificates",
+                                        params: { member: member.id, name: member.full_name, code: member.member_code },
+                                    })
+                                }
+                            >
+                                <Ionicons name="document-text-outline" size={18} color={Colors.ivory} />
+                                <Text style={styles.primaryBtnText}>Certidões</Text>
+                            </Pressable>
                                 <Text style={styles.primaryBtnText}>Editar dados</Text>
                             </Pressable>
                             <Pressable
