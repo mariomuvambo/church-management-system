@@ -1,117 +1,40 @@
-from datetime import date
+from datetime import date, timedelta
 
-from rest_framework.test import APITestCase
-from rest_framework import status
-
-from accounts.models import User
-from members.models import Member
-from sacraments.models import Sacrament
+from accounts.testing import ParishTestCase
 
 
-class SacramentTests(APITestCase):
+class SacramentTests(ParishTestCase):
 
-    def setUp(self):
+    def data(self, **extra):
+        base = {"member": self.member.id, "sacrament_type": "BAPTISM", "date": "2015-04-12", "celebrant": "Pe. João"}
+        base.update(extra)
+        return base
 
-        self.user = User.objects.create_user(
-            username="admin",
-            email="admin@test.com",
-            password="admin123"
-        )
+    def test_secretaria_regista_e_membro_nao(self):
+        self.assertEqual(self.as_user(self.secretario).post("/api/sacraments/", self.data()).status_code, 201)
+        self.assertEqual(self.as_user(self.membro).post("/api/sacraments/", self.data(sacrament_type="CONFIRMATION")).status_code, 403)
 
-        login = self.client.post(
-            "/api/auth/login/",
-            {
-                "email": "admin@test.com",
-                "password": "admin123"
-            },
-            format="json"
-        )
+    def test_batismo_so_uma_vez(self):
+        c = self.as_user(self.secretario)
+        self.assertEqual(c.post("/api/sacraments/", self.data()).status_code, 201)
+        r = c.post("/api/sacraments/", self.data(date="2016-01-01"))
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("sacrament_type", r.json())
 
-        token = login.data["access"]
+    def test_matrimonio_pode_repetir(self):
+        c = self.as_user(self.secretario)
+        self.assertEqual(c.post("/api/sacraments/", self.data(sacrament_type="MARRIAGE", date="2010-05-01")).status_code, 201)
+        self.assertEqual(c.post("/api/sacraments/", self.data(sacrament_type="MARRIAGE", date="2020-05-01")).status_code, 201)
 
-        self.client.credentials(
-            HTTP_AUTHORIZATION=f"Bearer {token}"
-        )
+    def test_data_no_futuro_e_recusada(self):
+        amanha = (date.today() + timedelta(days=2)).isoformat()
+        r = self.as_user(self.secretario).post("/api/sacraments/", self.data(date=amanha))
+        self.assertEqual(r.status_code, 400)
 
-        self.member = Member.objects.create(
-            first_name="Mario",
-            last_name="Muvambo",
-            gender="M",
-            phone="840000000"
-        )
-
-    def test_dashboard(self):
-
-        Sacrament.objects.create(
-            member=self.member,
-            sacrament_type="BAPTISM",
-            date=date.today(),
-            celebrant="Pe. João"
-        )
-
-        response = self.client.get(
-            "/api/sacraments/dashboard/"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
-
-        self.assertEqual(
-            response.data["baptisms"],
-            1
-        )
-
-        self.assertEqual(
-            response.data["total"],
-            1
-        )
-    
-    def test_create_sacrament(self):
-
-        data = {
-            "member": self.member.id,
-            "sacrament_type": "BAPTISM",
-            "date": str(date.today()),
-            "celebrant": "Pe. João"
-        }
-
-        response = self.client.post(
-            "/api/sacraments/",
-            data,
-            format="json"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_201_CREATED
-        )
-
-        self.assertEqual(
-            Sacrament.objects.count(),
-            1
-        )
-    
-    def test_list_sacraments(self):
-
-        Sacrament.objects.create(
-            member=self.member,
-            sacrament_type="BAPTISM",
-            date=date.today(),
-            celebrant="Pe. João"
-        )
-
-        response = self.client.get(
-            "/api/sacraments/"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
-
-        self.assertEqual(
-            len(response.data),
-            1
-        )
+    def test_membro_so_ve_os_seus(self):
+        c = self.as_user(self.secretario)
+        c.post("/api/sacraments/", self.data())
+        c.post("/api/sacraments/", self.data(member=self.other_member.id))
+        rows = self.rows(self.as_user(self.membro).get("/api/sacraments/"))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["member"], self.member.id)

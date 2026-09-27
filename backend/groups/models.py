@@ -1,6 +1,6 @@
 from django.db import models
 from members.models import Member
-
+from django.conf import settings
 
 class Group(models.Model):
 
@@ -12,6 +12,25 @@ class Group(models.Model):
     description = models.TextField(
         blank=True,
         null=True
+    )
+    
+    meeting_info = models.CharField(
+        max_length=200,
+        blank=True,
+        null=True,
+        help_text="Ex.: Sábados às 15h00, no salão",
+    )
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True
     )
 
     active = models.BooleanField(

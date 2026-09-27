@@ -26,6 +26,11 @@ class User(AbstractUser):
         blank=True,
         null=True
     )
+    
+    email_notifications = models.BooleanField(
+        default=True,
+        help_text="Receber avisos da paróquia por email",
+    )
 
     role = models.CharField(
         max_length=20,
@@ -46,3 +51,24 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.email
+
+class AccessCode(models.Model):
+    """Código de 6 dígitos para convite ou recuperação. Só o hash é guardado."""
+
+    class Purpose(models.TextChoices):
+        INVITE = "INVITE", "Convite"
+        RESET = "RESET", "Recuperação de senha"
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="access_codes")
+    purpose = models.CharField(max_length=10, choices=Purpose.choices)
+    code_hash = models.CharField(max_length=128)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    used_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "purpose"])]

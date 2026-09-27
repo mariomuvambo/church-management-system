@@ -13,7 +13,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 from pathlib import Path
 from datetime import timedelta
 from decouple import config
-
+import os
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -27,9 +27,21 @@ SECRET_KEY = 'django-insecure-tpwp%!g)58y$67-byw0rn-19*^#o81#fy+0c2ijeggg53^^_0c
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
 
+ALLOWED_HOSTS = [
+    h.strip()
+    for h in os.environ.get(
+        "DJANGO_ALLOWED_HOSTS",
+        "127.0.0.1,localhost",
+    ).split(",")
+    if h.strip()
+]
 
+# Em desenvolvimento, aceita qualquer IP da rede local
+if DEBUG:
+    ALLOWED_HOSTS.append("*")
+
+CORS_ALLOW_ALL_ORIGINS = True
 # Application definition
 
 INSTALLED_APPS = [
@@ -52,12 +64,8 @@ INSTALLED_APPS = [
     'finance',
     'certificates',
     'reports',
-    
-
-    
-    
-    
-
+    'notifications',
+    'corsheaders',
     
 ]
 
@@ -69,6 +77,10 @@ REST_FRAMEWORK = {
 
     "DEFAULT_SCHEMA_CLASS":
         "drf_spectacular.openapi.AutoSchema",
+        
+        "DEFAULT_THROTTLE_RATES": {
+        "auth_codes": "5/min",
+    },
 }
 
 SPECTACULAR_SETTINGS = {
@@ -80,6 +92,7 @@ SPECTACULAR_SETTINGS = {
 AUTH_USER_MODEL = "accounts.User"
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -148,7 +161,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = "Africa/Maputo"
 
 USE_I18N = True
 
@@ -165,4 +178,23 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
 }
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+# Em desenvolvimento os emails aparecem nos logs do Docker em vez de serem enviados
+# ---------- Email ----------
+# Sem .env, os emails aparecem só nos logs (modo consola).
+EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() == "true"
+EMAIL_TIMEOUT = 15
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Paróquia Digital <noreply@paroquia.org>")
+
+PARISH_NAME = os.environ.get("PARISH_NAME", "Paróquia Digital")
+
+# Endereço público do servidor, usado no link "deixar de receber" dos emails
+SITE_URL = os.environ.get("SITE_URL", "http://192.168.18.39:8000")
+
+# Tipos de notificação que também seguem por email
+NOTIFICATION_EMAIL_KINDS = ["ANNOUNCEMENT", "SACRAMENT"]

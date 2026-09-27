@@ -1,192 +1,132 @@
-from django.db.models import Sum, F
-
+from django.db.models import Count, F, ProtectedError, Q, Sum
 from django.utils import timezone
-
-from rest_framework import generics
-from rest_framework.permissions import IsAuthenticated
+from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import (
-    Contribution,
-    ContributionCategory
+from accounts.permissions import (
+    FINANCE_ROLES,
+    FinanceWriteOwnRead,
+    IsFinanceTeam,
+    has_role,
 )
+from notifications.models import Notification
+from notifications.services import notify
 
-from .serializers import (
-    ContributionSerializer,
-    ContributionCategorySerializer
-)
+from .models import Contribution, ContributionCategory
+from .serializers import ContributionCategorySerializer, ContributionSerializer
 
 
-#category views
-class ContributionCategoryListCreateView(
-    generics.ListCreateAPIView
-):
+# ---------- Categorias ----------
 
-    queryset = ContributionCategory.objects.all()
-    serializer_class = (
-        ContributionCategorySerializer
-    )
+class ContributionCategoryListCreateView(generics.ListCreateAPIView):
+    """GET ?active=1 só as ativas (para o formulário)."""
 
-    permission_classes = [
-        IsAuthenticated
-    ]
-
-#contribution views
-class ContributionListCreateView(
-    generics.ListCreateAPIView
-):
-
-    serializer_class = ContributionSerializer
-
-    permission_classes = [
-        IsAuthenticated
-    ]
+    serializer_class = ContributionCategorySerializer
+    permission_classes = [IsFinanceTeam]
 
     def get_queryset(self):
+        qs = ContributionCategory.objects.all().order_by("-active", "name")
+        if self.request.query_params.get("active") in ("1", "true"):
+            qs = qs.filter(active=True)
+        return qs
 
-        queryset = (
-            Contribution.objects
-            .all()
-            .order_by("-id")
-        )
 
-        member = self.request.query_params.get(
-            "member"
-        )
+class ContributionCategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = ContributionCategory.objects.all()
+    serializer_class = ContributionCategorySerializer
+    permission_classes = [IsFinanceTeam]
 
-        if member:
-            queryset = queryset.filter(
-                member_id=member
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response(
+                {"detail": "Esta categoria já tem contribuições. Desative-a em vez de a apagar."},
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
-        return queryset
 
-    def perform_create(
-        self,
-        serializer
-    ):
-        serializer.save(
-            created_by=self.request.user
-        )
+# ---------- Contribuições ----------
 
-#details view
-class ContributionDetailView(
-    generics.RetrieveUpdateDestroyAPIView
-):
+def contributions_for(user):
+    qs = Contribution.objects.select_related("member", "category", "created_by")
+    if not has_role(user, FINANCE_ROLES):
+        # Cada membro só vê as suas próprias contribuições
+        qs = qs.filter(member__user=user)
+    return qs
 
-    queryset = Contribution.objects.all()
 
-    serializer_class = (
-        ContributionSerializer
-    )
+class ContributionListCreateView(generics.ListCreateAPIView):
+    """GET ?member=  ?category=  ?month=  ?year=  ?search= (nome ou recibo)"""
 
-    permission_classes = [
-        IsAuthenticated
-    ]
+    serializer_class = ContributionSerializer
+    permission_classes = [FinanceWriteOwnRead]
 
-#dashboard financial summary view
-class ContributionDashboardView(
-    APIView
-):
+    def get_queryset(self):
+        qs = contributions_for(self.request.user)
+        p = self.request.query_params
 
-    permission_classes = [
-        IsAuthenticated
-    ]
+        if p.get("member"):
+            qs = qs.filter(member_id=p["member"])
+        if p.get("category"):
+            qs = qs.filter(category_id=p["category"])
+        if p.get("month"):
+            qs = qs.filter(contribution_date__month=p["month"])
+        if p.get("year"):
+            qs = qs.filter(contribution_date__year=p["year"])
+        if p.get("search"):
+            term = p["search"].strip()
+            qs = qs.filter(
+                Q(receipt_number__icontains=term)
+                | Q(member__first_name__icontains=term)
+                | Q(member__last_name__icontains=term)
+                | Q(member__member_code__icontains=term)
+            )
+
+        return qs.order_by("-contribution_date", "-id")
+
+    def perform_create(self, serializer):
+        row = serializer.save(created_by=self.request.user)
+
+        # Recibo digital: avisa o membro no sino e no telemóvel
+        member_user = getattr(row.member, "user", None)
+        if member_user:
+            notify(
+                member_user,
+                title="Contribuição recebida",
+                body=f"{row.amount} MT · {row.category.name} · recibo {row.receipt_number}. Obrigado!",
+                kind=Notification.Kind.SYSTEM,
+                data={"route": "/contributions"},
+                email=False,
+            )
+
+
+class ContributionDetailView(generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = ContributionSerializer
+    permission_classes = [FinanceWriteOwnRead]
+
+    def get_queryset(self):
+        return contributions_for(self.request.user)
+
+
+class ContributionDashboardView(APIView):
+    permission_classes = [IsFinanceTeam]
 
     def get(self, request):
-
-        current_month = (
-            timezone.now().month
-        )
-
-        current_year = (
-            timezone.now().year
-        )
-
-        total = (
-            Contribution.objects.aggregate(
-                total=Sum("amount")
-            )["total"]
-            or 0
-        )
-
-        month_total = (
-            Contribution.objects.filter(
-                contribution_date__month=
-                current_month,
-
-                contribution_date__year=
-                current_year
-            ).aggregate(
-                total=Sum("amount")
-            )["total"]
-            or 0
-        )
-
-        contributors = (
-            Contribution.objects
-            .values("member")
-            .distinct()
-            .count()
-        )
-
-        by_category = (
-            Contribution.objects
-            .values(category_name=F("category__name"))
-            .annotate(total=Sum("amount"))
+        today = timezone.localdate()
+        month_qs = Contribution.objects.filter(
+            contribution_date__month=today.month, contribution_date__year=today.year
         )
 
         return Response({
-            "total_contributions": total,
-            "this_month": month_total,
-            "contributors": contributors,
-            "by_category": by_category
+            "total_contributions": Contribution.objects.aggregate(t=Sum("amount"))["t"] or 0,
+            "this_month": month_qs.aggregate(t=Sum("amount"))["t"] or 0,
+            "this_month_count": month_qs.count(),
+            "contributors": Contribution.objects.values("member").distinct().count(),
+            "by_category": list(
+                Contribution.objects.values(category_name=F("category__name"))
+                .annotate(total=Sum("amount"), count=Count("id"))
+                .order_by("-total")
+            ),
         })
-    
-
-    def get_queryset(self):
-
-        queryset = (
-            Contribution.objects
-            .all()
-            .order_by("-id")
-        )
-
-        member = self.request.query_params.get(
-            "member"
-        )
-
-        month = self.request.query_params.get(
-            "month"
-        )
-
-        year = self.request.query_params.get(
-            "year"
-        )
-
-        category = self.request.query_params.get(
-            "category"
-        )
-
-        if member:
-            queryset = queryset.filter(
-                member_id=member
-            )
-
-        if month:
-            queryset = queryset.filter(
-                contribution_date__month=month
-            )
-
-        if year:
-            queryset = queryset.filter(
-                contribution_date__year=year
-            )
-
-        if category:
-            queryset = queryset.filter(
-                category_id=category
-            )
-
-        return queryset

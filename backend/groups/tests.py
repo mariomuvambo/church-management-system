@@ -1,75 +1,30 @@
-from rest_framework.test import APITestCase
-from rest_framework import status
-
-from accounts.models import User
-from groups.models import Group
+from accounts.testing import ParishTestCase
+from groups.models import Group, GroupMember
 
 
-class GroupTests(APITestCase):
+class GroupTests(ParishTestCase):
 
     def setUp(self):
+        super().setUp()
+        self.group = Group.objects.create(name="Coro")
 
-        self.user = User.objects.create_user(
-            username="admin",
-            email="admin@test.com",
-            password="admin123"
-        )
+    def test_nome_repetido_e_recusado(self):
+        r = self.as_user(self.secretario).post("/api/groups/", {"name": "coro", "active": True})
+        self.assertEqual(r.status_code, 400)
 
-        login = self.client.post(
-            "/api/auth/login/",
-            {
-                "email": "admin@test.com",
-                "password": "admin123"
-            },
-            format="json"
-        )
+    def test_membro_junta_se(self):
+        r = self.as_user(self.membro).post(f"/api/groups/{self.group.id}/join/")
+        self.assertEqual(r.status_code, 201)
+        self.assertTrue(GroupMember.objects.filter(group=self.group, member=self.member).exists())
 
-        token = login.data["access"]
+    def test_lider_adiciona_membros_mas_nao_escolhe_lideres(self):
+        GroupMember.objects.create(group=self.group, member=self.member, leadership=True)
+        c = self.as_user(self.membro)
+        r = c.post("/api/groups/members/", {"group": self.group.id, "member": self.other_member.id})
+        self.assertEqual(r.status_code, 201)
+        row = GroupMember.objects.get(group=self.group, member=self.other_member)
+        self.assertEqual(c.patch(f"/api/groups/members/{row.id}/", {"leadership": True}).status_code, 403)
 
-        self.client.credentials(
-            HTTP_AUTHORIZATION=f"Bearer {token}"
-        )
-
-    def test_create_group(self):
-
-        data = {
-            "name": "Juventude",
-            "description": "Grupo de jovens"
-        }
-
-        response = self.client.post(
-            "/api/groups/",
-            data,
-            format="json"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_201_CREATED
-        )
-
-    def test_list_groups(self):
-
-        Group.objects.create(
-            name="Juventude"
-        )
-
-        response = self.client.get(
-            "/api/groups/"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
-
-    def test_dashboard(self):
-
-        response = self.client.get(
-            "/api/groups/dashboard/"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
+    def test_quem_nao_e_lider_nao_adiciona(self):
+        r = self.as_user(self.membro).post("/api/groups/members/", {"group": self.group.id, "member": self.other_member.id})
+        self.assertEqual(r.status_code, 403)

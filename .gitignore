@@ -179,3 +179,8 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+
+# Expo local development state (may appear in any workspace folder)
+**/.expo/
+google-services.json
+backend/.env

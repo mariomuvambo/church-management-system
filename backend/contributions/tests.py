@@ -1,124 +1,49 @@
-from decimal import Decimal
-
-from rest_framework.test import APITestCase
-from rest_framework import status
-from members.models import Member
 from datetime import date
 
-from accounts.models import User
-from contributions.models import (
-    Contribution,
-    ContributionCategory
-)
+from accounts.testing import ParishTestCase
+from contributions.models import Contribution, ContributionCategory
 
-class ContributionTests(APITestCase):
+
+class ContributionTests(ParishTestCase):
 
     def setUp(self):
+        super().setUp()
+        self.dizimo = ContributionCategory.objects.create(name="Dízimo")
 
-        self.user = User.objects.create_user(
-            username="admin",
-            email="admin@test.com",
-            password="admin123"
-        )
+    def data(self, **extra):
+        base = {"member": self.member.id, "category": self.dizimo.id, "amount": "500.00",
+                "contribution_date": date.today().isoformat(), "payment_method": "MPESA"}
+        base.update(extra)
+        return base
 
-        login = self.client.post(
-            "/api/auth/login/",
-            {
-                "email": "admin@test.com",
-                "password": "admin123"
-            },
-            format="json"
-        )
+    def test_so_a_tesouraria_regista(self):
+        self.assertEqual(self.as_user(self.membro).post("/api/contributions/", self.data()).status_code, 403)
+        self.assertEqual(self.as_user(self.secretario).post("/api/contributions/", self.data()).status_code, 403)
+        r = self.as_user(self.tesoureiro).post("/api/contributions/", self.data())
+        self.assertEqual(r.status_code, 201)
+        self.assertTrue(r.json()["receipt_number"].startswith("REC"))
 
-        token = login.data["access"]
+    def test_membro_so_ve_as_suas(self):
+        c = self.as_user(self.tesoureiro)
+        c.post("/api/contributions/", self.data())
+        c.post("/api/contributions/", self.data(member=self.other_member.id))
+        rows = self.rows(self.as_user(self.membro).get("/api/contributions/"))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["member"], self.member.id)
 
-        self.client.credentials(
-            HTTP_AUTHORIZATION=f"Bearer {token}"
-        )
+    def test_valor_zero_e_recusado(self):
+        r = self.as_user(self.tesoureiro).post("/api/contributions/", self.data(amount="0"))
+        self.assertEqual(r.status_code, 400)
 
-        self.member = Member.objects.create(
-            first_name="Mario",
-            last_name="Muvambo",
-            gender="M",
-            phone="840000000"
-        )
+    def test_recibo_nunca_se_repete(self):
+        c = self.as_user(self.tesoureiro)
+        c.post("/api/contributions/", self.data())
+        last = c.post("/api/contributions/", self.data()).json()
+        self.assertEqual(c.delete(f"/api/contributions/{last['id']}/").status_code, 204)
+        new = c.post("/api/contributions/", self.data()).json()
+        self.assertNotEqual(new["receipt_number"], last["receipt_number"])
+        self.assertEqual(Contribution.objects.filter(receipt_number=new["receipt_number"]).count(), 1)
 
-        self.category = ContributionCategory.objects.create(
-            name="Dízimo"
-        )
-
-    def test_create_contribution(self):
-
-        data = {
-            "member": self.member.id,
-            "category": self.category.id,
-            "amount": "1000.00",
-            "contribution_date": str(date.today()),
-            "payment_method": "CASH"
-        }
-
-        response = self.client.post(
-            "/api/contributions/",
-            data,
-            format="json"
-        )
-
-        print("STATUS:", response.status_code)
-        print("DATA:", response.data)
-
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_201_CREATED
-        )
-
-        self.assertEqual(
-            Contribution.objects.count(),
-            1
-        )
-
-    
-
-    def test_list_contributions(self):
-
-        Contribution.objects.create(
-            member=self.member,
-            category=self.category,
-            amount=Decimal("1000.00"),
-            contribution_date=date.today(),
-            created_by=self.user
-        )
-
-        response = self.client.get(
-            "/api/contributions/"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )  
-
-    def test_dashboard(self):
-
-        Contribution.objects.create(
-            member=self.member,
-            category=self.category,
-            amount=Decimal("1000.00"),
-            contribution_date=date.today(),
-            created_by=self.user
-        )
-
-        response = self.client.get(
-            "/api/contributions/dashboard/"
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK
-        )
-
-        self.assertEqual(
-            response.data["total_contributions"],
-            1000.0
-        )  
-   
+    def test_totais_so_para_a_tesouraria(self):
+        self.assertEqual(self.as_user(self.membro).get("/api/contributions/dashboard/").status_code, 403)
+        self.assertEqual(self.as_user(self.tesoureiro).get("/api/contributions/dashboard/").status_code, 200)

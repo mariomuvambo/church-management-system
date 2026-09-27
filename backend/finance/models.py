@@ -1,5 +1,6 @@
 from django.db import models
 
+from django.conf import settings
 
 class ExpenseCategory(models.Model):
 
@@ -69,3 +70,62 @@ class Expense(models.Model):
 
     def __str__(self):
         return self.description
+
+
+class FinancialGoal(models.Model):
+
+    title = models.CharField(max_length=200)
+
+    target_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
+
+    current_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=0
+    )
+
+    deadline = models.DateField(
+        null=True,
+        blank=True
+    )
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True
+    )
+
+    active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    def __str__(self):
+        return self.title
+
+class GoalContribution(models.Model):
+
+    goal = models.ForeignKey(
+        FinancialGoal,
+        on_delete=models.CASCADE,
+        related_name="contributions"
+    )
+
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
+
+    contributor_name = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    contribution_date = models.DateField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return f"{self.goal.title} - {self.amount}"

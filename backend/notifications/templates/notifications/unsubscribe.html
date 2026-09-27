@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avisos por email</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:linear-gradient(170deg,#4A0E1C,#1E1030); font-family:Arial,Helvetica,sans-serif; padding:20px; box-sizing:border-box; }
+  .card { background:#FAF6EE; max-width:420px; width:100%; border-radius:24px; padding:32px 28px; text-align:center;
+          border-top:3px solid #C9A24A; color:#2B1B17; }
+  .cross { color:#C9A24A; font-size:28px; }
+  h1 { font-family:Georgia,'Times New Roman',serif; font-size:26px; margin:10px 0 8px; }
+  p { color:#7A6A5A; line-height:1.55; margin:0 0 18px; }
+  button { width:100%; height:52px; border:0; border-radius:14px; background:#4A0E1C; color:#FAF6EE;
+           font-size:16px; font-weight:bold; border-bottom:3px solid #C9A24A; cursor:pointer; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="cross">&#10013;</div>
+    {% if state == "confirm" %}
+      <h1>Deixar de receber avisos?</h1>
+      <p>A conta <strong>{{ email }}</strong> deixa de receber os avisos da paróquia por email. Continua a vê-los na app.</p>
+      <form method="post"><button type="submit">Sim, deixar de receber</button></form>
+    {% elif state == "done" %}
+      <h1>Pronto</h1>
+      <p>A conta <strong>{{ email }}</strong> já não recebe avisos por email. Pode voltar a ativá-los quando quiser no Perfil da app.</p>
+    {% else %}
+      <h1>Link inválido</h1>
+      <p>Este link expirou ou não é válido. Pode desativar os avisos por email no Perfil da app.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

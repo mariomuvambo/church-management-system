@@ -1,37 +1,19 @@
 from django.urls import path
 
 from .views import (
-    EventListCreateView,
+    EventDashboardView,
     EventDetailView,
-    EventParticipantListCreateView,
+    EventListCreateView,
     EventParticipantDetailView,
-    EventDashboardView
+    EventParticipantListCreateView,
+    JoinEventView,
 )
 
 urlpatterns = [
-
-    path(
-        "",
-        EventListCreateView.as_view()
-    ),
-
-    path(
-        "dashboard/",
-        EventDashboardView.as_view()
-    ),
-
-    path(
-        "<int:pk>/",
-        EventDetailView.as_view()
-    ),
-
-    path(
-        "participants/",
-        EventParticipantListCreateView.as_view()
-    ),
-
-    path(
-        "participants/<int:pk>/",
-        EventParticipantDetailView.as_view()
-    ),
+    path("", EventListCreateView.as_view(), name="events"),
+    path("dashboard/", EventDashboardView.as_view(), name="events-dashboard"),
+    path("<int:pk>/", EventDetailView.as_view(), name="event-detail"),
+    path("<int:pk>/join/", JoinEventView.as_view(), name="event-join"),
+    path("participants/", EventParticipantListCreateView.as_view(), name="event-participants"),
+    path("participants/<int:pk>/", EventParticipantDetailView.as_view(), name="event-participant-detail"),
 ]

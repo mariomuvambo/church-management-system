@@ -5,6 +5,7 @@ from .views import (
     MemberDetailView,
     MemberDashboardView,
     MemberSacramentHistoryView,
+    MemberInviteView,
 )
 
 urlpatterns = [
@@ -29,4 +30,5 @@ urlpatterns = [
         MemberSacramentHistoryView.as_view(),
         name="member-sacraments"
     ),
+    path("<int:pk>/invite/", MemberInviteView.as_view(), name="member-invite"),
 ]
