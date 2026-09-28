@@ -1,47 +1,41 @@
+# Desenvolvimento no computador. Em produção (Render) este ficheiro não é usado.
 services:
 
   db:
     image: postgres:16
-
     environment:
       POSTGRES_DB: church_management
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-
     ports:
       - "5432:5432"
-
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
   backend:
     build: ./backend
-
     env_file:
       - ./backend/.env
-
+    # No computador usa o runserver, que recarrega sozinho quando muda um ficheiro
     command: >
       sh -c "
       python manage.py migrate &&
       python manage.py runserver 0.0.0.0:8000
       "
-
     volumes:
       - ./backend:/app
-
     ports:
       - "8000:8000"
-
     environment:
+      # Modo de desenvolvimento: erros detalhados, aceita o IP da rede local
+      DEBUG: "True"
       DB_NAME: church_management
       DB_USER: postgres
       DB_PASSWORD: postgres
       DB_HOST: db
       DB_PORT: 5432
-
     depends_on:
       - db
 
 volumes:
   postgres_data:
-
