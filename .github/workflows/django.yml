@@ -30,6 +30,13 @@ jobs:
         ports:
           - 5432:5432
 
+        # Os passos só começam quando o PostgreSQL já aceita ligações
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     env:
 
       DB_NAME: church_db
