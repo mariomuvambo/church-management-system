@@ -1,6 +1,12 @@
+# Não vai para a imagem do servidor
+.env
+*.env
 venv/
+.venv/
 __pycache__/
 *.pyc
+staticfiles/
+media/
+.pytest_cache/
+.coverage
 db.sqlite3
-.env
-.git
