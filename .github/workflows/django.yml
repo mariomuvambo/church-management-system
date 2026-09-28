@@ -37,6 +37,8 @@ jobs:
       DB_PASSWORD: postgres
       DB_HOST: localhost
       DB_PORT: 5432
+      SECRET_KEY: ci-only-not-a-real-secret
+      DEBUG: "False"
 
     defaults:
       run:
