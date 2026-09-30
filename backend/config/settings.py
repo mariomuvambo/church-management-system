@@ -42,7 +42,7 @@ if not SECRET_KEY:
 
 # ---------- Endereços ----------
 # Endereço público do servidor: links dos emails, QR das certidões, PDFs
-SITE_URL = os.environ.get("SITE_URL", "http://192.168.4.48:8000").rstrip("/")
+SITE_URL = os.environ.get("SITE_URL", "http://192.168.18.39:8000").rstrip("/")
 
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "127.0.0.1,localhost")
 
@@ -218,8 +218,7 @@ STORAGES = {
 if not DEBUG:
     # O Render trata do HTTPS e avisa o Django por este cabeçalho
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    # Nos testes não: o cliente de testes usa http:// e receberia um 301 em todos os pedidos
-    SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True) and not TESTING
+    SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -231,8 +230,18 @@ if not DEBUG:
 
 
 # ---------- Email ----------
-# Sem configuração, os emails aparecem só nos logs (modo consola).
-EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+# Três modos, por ordem de preferência:
+#   1. BREVO_API_KEY definida -> envia pela API do Brevo, por HTTPS (funciona no Render gratuito,
+#      que bloqueia as portas SMTP 25, 465 e 587)
+#   2. EMAIL_BACKEND definido -> o que lá estiver (ex.: SMTP do Gmail, no computador)
+#   3. Nada definido -> os emails aparecem só nos logs (modo consola)
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
+if BREVO_API_KEY:
+    INSTALLED_APPS.append("anymail")
+    EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
+    ANYMAIL = {"BREVO_API_KEY": BREVO_API_KEY}
+else:
+    EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
