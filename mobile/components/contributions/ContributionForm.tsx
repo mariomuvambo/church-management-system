@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { router, useFocusEffect } from "expo-router";
 import {
     View,
     Text,
@@ -70,7 +71,7 @@ export default function ContributionForm({ initial, presetMember, submitLabel, o
     const [errors, setErrors] = useState<Errors>({});
     const [saving, setSaving] = useState(false);
 
-    useEffect(() => {
+    useFocusEffect(useCallback(() => {
         // Na edição, mostra também a categoria atual mesmo que tenha sido desativada
         getContributionCategories(!initial)
             .then((list) => {
@@ -79,7 +80,7 @@ export default function ContributionForm({ initial, presetMember, submitLabel, o
             })
             .catch(() => setErrors((e) => ({ ...e, category: "Não foi possível carregar as categorias." })))
             .finally(() => setLoadingCats(false));
-    }, [initial]);
+    }, [initial]));
 
     useEffect(() => {
         const now = JSON.stringify([member?.id, category, amount, date, method, notes]);
@@ -159,9 +160,10 @@ export default function ContributionForm({ initial, presetMember, submitLabel, o
                     {loadingCats ? (
                         <ActivityIndicator color={Colors.gold} style={{ alignSelf: "flex-start" }} />
                     ) : categories.length === 0 ? (
-                        <Text style={styles.hint}>
-                            Ainda não há categorias. Crie uma no admin, em Contributions → Contribution categorys (ex.: Dízimo, Ofertório).
-                        </Text>
+                        <Pressable onPress={() => router.push("/finance/categories")} style={styles.createCat} accessibilityRole="button">
+                            <Ionicons name="add-circle-outline" size={18} color={Colors.wine} />
+                            <Text style={styles.createCatText}>Ainda não há categorias. Criar a primeira</Text>
+                        </Pressable>
                     ) : (
                         <View style={styles.chips}>
                             {categories.map((c) => {
@@ -330,6 +332,8 @@ const styles = StyleSheet.create({
     card: { backgroundColor: Colors.white, borderRadius: 18, borderWidth: 1, borderColor: Colors.line, padding: 16, gap: 16 },
     label: { fontSize: 13, fontWeight: "600", color: Colors.ink, marginBottom: 6 },
     hint: { fontSize: 13, color: Colors.muted, lineHeight: 19 },
+    createCat: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", paddingVertical: 10, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1.5, borderColor: Colors.gold, backgroundColor: "rgba(201,162,74,0.10)" },
+    createCatText: { fontSize: 14, fontWeight: "700", color: Colors.wine },
     error: { fontSize: 13, color: Colors.error, marginTop: 6 },
 
     chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

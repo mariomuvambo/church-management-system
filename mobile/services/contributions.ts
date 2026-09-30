@@ -90,3 +90,21 @@ export const getContributionCategories = async (onlyActive = true): Promise<Cont
     const response = await api.get("/contributions/categories/", { params: onlyActive ? { active: 1 } : undefined });
     return unwrap<ContributionCategory>(response.data);
 };
+
+// ---------- Gestão das categorias (tesouraria) ----------
+
+export type CategoryInput = { name: string; description?: string | null; active?: boolean };
+
+export const createContributionCategory = async (data: CategoryInput): Promise<ContributionCategory> => {
+    const response = await api.post<ContributionCategory>("/contributions/categories/", data);
+    return response.data;
+};
+
+export const updateContributionCategory = async (id: number, data: Partial<CategoryInput>): Promise<ContributionCategory> => {
+    const response = await api.patch<ContributionCategory>(`/contributions/categories/${id}/`, data);
+    return response.data;
+};
+
+export const deleteContributionCategory = async (id: number): Promise<void> => {
+    await api.delete(`/contributions/categories/${id}/`);
+};

@@ -143,3 +143,21 @@ export const addGoalContribution = async (data: {
     const response = await api.post<GoalContribution>("/finance/goal-contributions/", data);
     return response.data;
 };
+
+// ---------- Gestão das categorias de despesa (tesouraria) ----------
+
+export type ExpenseCategoryInput = { name: string; description?: string | null; active?: boolean };
+
+export const createExpenseCategory = async (data: ExpenseCategoryInput): Promise<ExpenseCategory> => {
+    const response = await api.post<ExpenseCategory>("/finance/categories/", data);
+    return response.data;
+};
+
+export const updateExpenseCategory = async (id: number, data: Partial<ExpenseCategoryInput>): Promise<ExpenseCategory> => {
+    const response = await api.patch<ExpenseCategory>(`/finance/categories/${id}/`, data);
+    return response.data;
+};
+
+export const deleteExpenseCategory = async (id: number): Promise<void> => {
+    await api.delete(`/finance/categories/${id}/`);
+};

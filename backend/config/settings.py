@@ -218,7 +218,8 @@ STORAGES = {
 if not DEBUG:
     # O Render trata do HTTPS e avisa o Django por este cabeçalho
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
+    # Nos testes não: o cliente de testes usa http:// e receberia um 301 em todos os pedidos
+    SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True) and not TESTING
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_CONTENT_TYPE_NOSNIFF = True

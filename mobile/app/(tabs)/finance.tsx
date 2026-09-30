@@ -157,6 +157,7 @@ export default function FinanceScreen() {
                     <Shortcut icon="flag-outline" label="Metas" onPress={() => router.push("/finance/goals")} />
                     <Shortcut icon="wallet-outline" label="Contribuições" onPress={() => router.push("/contributions")} />
                     <Shortcut icon="document-text-outline" label="Relatório" onPress={() => router.push("/reports/financial")} />
+                    <Shortcut icon="pricetags-outline" label="Categorias" onPress={() => router.push("/finance/categories")} />
                 </View>
 
                 {/* ---------- Por categoria ---------- */}
@@ -271,10 +272,10 @@ const styles = StyleSheet.create({
     monthLabel: { fontSize: 17, fontWeight: "800", color: Colors.ink },
     balance: { fontSize: 13, fontWeight: "700", marginTop: 2 },
 
-    shortcuts: { flexDirection: "row", gap: 10, marginTop: 14 },
+    shortcuts: { flexDirection: "row", gap: 8, marginTop: 14 },
     shortcut: { flex: 1, alignItems: "center", gap: 8, paddingVertical: 14, borderRadius: 16, backgroundColor: Colors.white, borderWidth: 1, borderColor: Colors.line },
     shortcutIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: Colors.wine, borderWidth: 2, borderColor: Colors.gold },
-    shortcutText: { fontSize: 13, fontWeight: "700", color: Colors.ink },
+    shortcutText: { fontSize: 12, fontWeight: "700", color: Colors.ink, textAlign: "center" },
 
     card: { marginTop: 14, backgroundColor: Colors.white, borderRadius: 18, borderWidth: 1, borderColor: Colors.line, padding: 16, gap: 12 },
     cardTitle: { fontSize: 14, fontWeight: "700", color: Colors.wine },
