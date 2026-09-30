@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
-import { View, Text, ActivityIndicator } from "react-native";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { View, Text, Pressable, ActivityIndicator } from "react-native";
+import { router, useFocusEffect } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 
 import {
     AmountInput,
@@ -50,12 +52,12 @@ export default function ExpenseForm({ initial, submitLabel, onSubmit, onDirtyCha
     const [errors, setErrors] = useState<Errors>({});
     const [saving, setSaving] = useState(false);
 
-    useEffect(() => {
+    useFocusEffect(useCallback(() => {
         getExpenseCategories()
             .then((list) => setCategories(list.filter((c) => c.active || c.id === initial?.category)))
             .catch(() => setErrors((e) => ({ ...e, category: "Não foi possível carregar as categorias." })))
             .finally(() => setLoadingCats(false));
-    }, [initial]);
+    }, [initial]));
 
     useEffect(() => {
         onDirtyChange?.(JSON.stringify(f) !== JSON.stringify(start));
@@ -103,9 +105,14 @@ export default function ExpenseForm({ initial, submitLabel, onSubmit, onDirtyCha
                     {loadingCats ? (
                         <ActivityIndicator color={Colors.gold} style={{ alignSelf: "flex-start" }} />
                     ) : categories.length === 0 ? (
-                        <Text style={{ fontSize: 13, color: Colors.muted }}>
-                            Ainda não há categorias. Crie uma no admin, em Finance → Expense categorys.
-                        </Text>
+                        <Pressable
+                            onPress={() => router.push({ pathname: "/finance/categories", params: { tipo: "expense" } })}
+                            style={{ flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", paddingVertical: 10, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1.5, borderColor: Colors.gold, backgroundColor: "rgba(201,162,74,0.10)" }}
+                            accessibilityRole="button"
+                        >
+                            <Ionicons name="add-circle-outline" size={18} color={Colors.wine} />
+                            <Text style={{ fontSize: 14, fontWeight: "700", color: Colors.wine }}>Ainda não há categorias. Criar a primeira</Text>
+                        </Pressable>
                     ) : (
                         <ChoiceChips
                             options={categories.map((c) => ({ value: c.id, label: c.name }))}
