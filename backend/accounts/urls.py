@@ -1,5 +1,14 @@
 from django.urls import path
 
+from .signup import (
+    AccessRequestCountView,
+    AccessRequestListView,
+    ApproveRequestView,
+    LoginView,
+    RejectRequestView,
+    SignupView,
+)
+
 from .views import (
     RegisterView,
     MeView,
@@ -16,6 +25,7 @@ from .views import (
 
 
 urlpatterns = [
+    path("login/", LoginView.as_view(), name="login"),
     path(
         "register/",
         RegisterView.as_view(),
@@ -61,7 +71,13 @@ urlpatterns = [
         LogoutView.as_view(),
         name="logout"
     ),
+
     path("activate/", ActivateAccountView.as_view(), name="activate"),
+    path("signup/", SignupView.as_view(), name="signup"),
+    path("requests/", AccessRequestListView.as_view(), name="access-requests"),
+    path("requests/count/", AccessRequestCountView.as_view(), name="access-requests-count"),
+    path("requests/<int:pk>/approve/", ApproveRequestView.as_view(), name="access-request-approve"),
+    path("requests/<int:pk>/reject/", RejectRequestView.as_view(), name="access-request-reject"),
     
     
 ]
