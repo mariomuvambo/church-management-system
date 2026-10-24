@@ -24,7 +24,7 @@ api.interceptors.request.use(
 );
 
 // Pedidos de login em que um 401 significa "senha errada", não "sessão expirada"
-const AUTH_ROUTES = ["/auth/login/", "/auth/activate/", "/auth/forgot-password/", "/auth/reset-password/", "/auth/signup/"];
+const AUTH_ROUTES = ["/auth/login/", "/auth/activate/", "/auth/forgot-password/", "/auth/reset-password/", "/auth/signup/", "/auth/google/"];
 
 api.interceptors.response.use(
   (response) => response,

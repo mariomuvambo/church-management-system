@@ -1,5 +1,5 @@
 import { useState } from "react";
-
+import GoogleButton from "../components/auth/GoogleButton";
 import {
     KeyboardAvoidingView,
     Platform,
@@ -304,10 +304,16 @@ export default function LoginScreen() {
                             sua conta.
                         </Text>
 
-                                                <LoginForm
+                                             <LoginForm
                             onSubmit={handleLogin}
                             onForgotPassword={() => router.push("/forgot-password")}
                             error={error}
+                        />
+                        <GoogleButton
+                            onResult={(r) => {
+                                if (r.kind === "loggedIn") router.replace("/(tabs)");
+                                else if (r.kind === "pending" || r.kind === "error") setError(r.message);
+                            }}
                         />
 
                         <Pressable

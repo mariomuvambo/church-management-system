@@ -4,6 +4,8 @@ import { Stack, router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import GoogleButton from "../components/auth/GoogleButton";
+
 import ScreenHero from "../components/layout/ScreenHero";
 import { apiErrors, Field, FormBanner, FormInput, FormSection, SubmitButton } from "../components/forms/FormKit";
 import { signup } from "../services/accessRequests";
@@ -136,6 +138,15 @@ export default function SignupScreen() {
                     </FormSection>
 
                     <SubmitButton label="Enviar pedido" onPress={submit} loading={saving} />
+
+                                        <GoogleButton
+                        label="Pedir acesso com Google"
+                        onResult={(r) => {
+                            if (r.kind === "loggedIn") router.replace("/(tabs)");
+                            else if (r.kind === "pending") setDone(r.message);
+                            else if (r.kind === "error") setErrors({ general: r.message });
+                        }}
+                    />
 
                     <Pressable onPress={() => router.replace("/login")} style={styles.link}>
                         <Text style={styles.linkText}>Já tenho conta. Entrar</Text>
