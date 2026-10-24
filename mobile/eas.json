@@ -15,7 +15,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://paroquia-digital-api.onrender.com/api"
+        "EXPO_PUBLIC_API_URL": "https://paroquia-digital-api.onrender.com/api",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "695593009014-qms8h3pkcg618rgeis74h7v893b1po2q.apps.googleusercontent.com"
       }
     },
     "production": {
@@ -25,7 +26,8 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://paroquia-digital-api.onrender.com/api"
+        "EXPO_PUBLIC_API_URL": "https://paroquia-digital-api.onrender.com/api",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "695593009014-qms8h3pkcg618rgeis74h7v893b1po2q.apps.googleusercontent.com"
       }
     }
   },

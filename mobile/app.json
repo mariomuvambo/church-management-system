@@ -43,7 +43,8 @@
       ],
       "@react-native-community/datetimepicker",
       "expo-font",
-      ["expo-notifications", { "color": "#4A0E1C" }]
+      ["expo-notifications", { "color": "#4A0E1C" }],
+      "@react-native-google-signin/google-signin"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -1,4 +1,5 @@
 from django.urls import path
+from .google_auth import GoogleAuthView
 
 from .signup import (
     AccessRequestCountView,
@@ -78,6 +79,7 @@ urlpatterns = [
     path("requests/count/", AccessRequestCountView.as_view(), name="access-requests-count"),
     path("requests/<int:pk>/approve/", ApproveRequestView.as_view(), name="access-request-approve"),
     path("requests/<int:pk>/reject/", RejectRequestView.as_view(), name="access-request-reject"),
+    path("google/", GoogleAuthView.as_view(), name="google-auth"),
     
     
 ]

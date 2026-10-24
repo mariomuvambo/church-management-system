@@ -256,6 +256,10 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 # ---------- Paróquia ----------
 PARISH_NAME = os.environ.get("PARISH_NAME", "Paróquia Digital")
 
+# ---------- Login com Google ----------
+# O "ID do cliente da Web" do Firebase/Google Cloud (termina em .apps.googleusercontent.com)
+GOOGLE_WEB_CLIENT_ID = os.environ.get("GOOGLE_WEB_CLIENT_ID", "695593009014-qms8h3pkcg618rgeis74h7v893b1po2q.apps.googleusercontent.com")
+
 # Tipos de notificação que também seguem por email
 NOTIFICATION_EMAIL_KINDS = ["ANNOUNCEMENT", "SACRAMENT"]
 
