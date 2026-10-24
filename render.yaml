@@ -26,3 +26,5 @@ services:
         sync: false
       - key: DEFAULT_FROM_EMAIL
         sync: false
+      - key: GOOGLE_WEB_CLIENT_ID
+        sync: false
