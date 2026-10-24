@@ -76,7 +76,8 @@ const ACTIONS: Action[] = [
     { icon: "people-outline", label: "Membros", route: "/members", roles: ["CATEQUISTA"] },
     { icon: "calendar-outline", label: "Eventos", route: "/events", roles: ["CATEQUISTA", "MEMBRO", "TESOUREIRO"] },
     { icon: "person-circle-outline", label: "O meu perfil", route: "/profile", roles: ["MEMBRO", "CATEQUISTA"] },
-        { icon: "document-text-outline", label: "Certidões", route: "/certificates", roles: ["ADMIN", "PADRE", "SECRETARIO"] },
+    { icon: "document-text-outline", label: "Certidões", route: "/certificates", roles: ["ADMIN", "PADRE", "SECRETARIO"] },
+    { icon: "person-add-outline", label: "Pedidos", route: "/users/requests", roles: ["ADMIN"] },
 ];
 
 // ---------- Ecrã ----------
