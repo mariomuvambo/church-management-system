@@ -72,6 +72,14 @@ export default function LoginScreen() {
                 );
                 return;
             }
+            // Conta à espera de aprovação, ou pedido recusado: mostra a explicação do servidor
+            if (
+                err.response.status === 403 &&
+                err.response.data?.detail
+            ) {
+                setError(err.response.data.detail);
+                return;
+            }
 
             if (
                 err.response.status === 401 ||
@@ -320,9 +328,17 @@ export default function LoginScreen() {
                             </Text>
                         </Pressable>
 
-                        <Text style={styles.footer}>
-                            Não tem conta? Peça acesso à secretaria paroquial.
-                        </Text>
+                        <Pressable
+                            onPress={() => router.push("/signup")}
+                            style={styles.signup}
+                            hitSlop={8}
+                            accessibilityRole="link"
+                        >
+                            <Text style={styles.footer}>
+                                Não tem conta?{" "}
+                                <Text style={styles.signupLink}>Criar conta</Text>
+                            </Text>
+                        </Pressable>
 
                       
                     </View>
@@ -471,5 +487,14 @@ const styles = StyleSheet.create({
         lineHeight: 20,
         color: Colors.muted,
         textAlign: "center",
+    },
+        signup: {
+        alignSelf: "center",
+        paddingVertical: 4,
+    },
+
+    signupLink: {
+        color: Colors.wine,
+        fontWeight: "700",
     },
 });
