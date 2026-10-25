@@ -16,6 +16,8 @@ export type ParishEvent = {
     participant_count: number;
     attended_count: number;
     my_participation: { id: number; attended: boolean } | null;
+    image: string | null;
+    image_thumb: string | null;
     created_by: number | null;
     created_at: string;
     updated_at: string;

@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Text, Image, Pressable, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -19,6 +19,17 @@ function EventCard({ event: e }: { event: ParishEvent }) {
             accessibilityRole="button"
             accessibilityLabel={`${e.title}, ${formatEventRange(e.start_date, e.end_date)}, ${e.location}`}
         >
+            {/* Cartaz do evento, se houver (miniatura leve, 640×360) */}
+            {e.image_thumb ? (
+                <Image
+                    source={{ uri: e.image_thumb }}
+                    style={[styles.image, cancelled && { opacity: 0.6 }]}
+                    resizeMode="cover"
+                    accessibilityIgnoresInvertColors
+                />
+            ) : null}
+
+            <View style={styles.row}>
             {/* Bloco da data, como num calendário */}
             <View style={[styles.dateBlock, cancelled && { backgroundColor: "#F1ECE4" }]}>
                 <Text style={[styles.month, cancelled && { color: Colors.muted }]}>{MONTHS_SHORT[start.getMonth()]}</Text>
@@ -58,6 +69,7 @@ function EventCard({ event: e }: { event: ParishEvent }) {
                     </View>
                 </View>
             </View>
+            </View>
         </Pressable>
     );
 }
@@ -67,9 +79,7 @@ export default memo(EventCard);
 const styles = StyleSheet.create({
     card: {
         flex: 1,
-        flexDirection: "row",
-        gap: 14,
-        padding: 14,
+        overflow: "hidden",
         marginBottom: 12,
         borderRadius: 18,
         backgroundColor: Colors.white,
@@ -77,6 +87,8 @@ const styles = StyleSheet.create({
         borderColor: Colors.line,
     },
     pressed: { borderColor: Colors.gold, backgroundColor: "#FFFDF8" },
+    image: { width: "100%", aspectRatio: 16 / 9, backgroundColor: "#F1ECE4" },
+    row: { flexDirection: "row", gap: 14, padding: 14 },
     dateBlock: {
         width: 56,
         paddingVertical: 8,
