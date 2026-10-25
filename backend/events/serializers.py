@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from .models import Event, EventParticipant
-
+from .images import image_urls
 
 class EventSerializer(serializers.ModelSerializer):
 
@@ -11,6 +11,9 @@ class EventSerializer(serializers.ModelSerializer):
     participant_count = serializers.IntegerField(read_only=True, default=0)
     attended_count = serializers.IntegerField(read_only=True, default=0)
     my_participation = serializers.SerializerMethodField()
+    image = serializers.SerializerMethodField()
+    image_thumb = serializers.SerializerMethodField()
+ 
 
     class Meta:
         model = Event
@@ -28,6 +31,8 @@ class EventSerializer(serializers.ModelSerializer):
             "participant_count",
             "attended_count",
             "my_participation",
+            "image",
+            "image_thumb",
             "created_by",
             "created_at",
             "updated_at",
@@ -59,6 +64,12 @@ class EventSerializer(serializers.ModelSerializer):
         if start and end and end <= start:
             raise serializers.ValidationError({"end_date": "O fim tem de ser depois do início."})
         return attrs
+    
+    def get_image(self, obj):
+        return image_urls(obj.image_public_id)[0]
+ 
+    def get_image_thumb(self, obj):
+        return image_urls(obj.image_public_id)[1]
 
 
 class EventParticipantSerializer(serializers.ModelSerializer):

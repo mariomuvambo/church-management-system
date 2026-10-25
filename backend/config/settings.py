@@ -256,6 +256,10 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 # ---------- Paróquia ----------
 PARISH_NAME = os.environ.get("PARISH_NAME", "Paróquia Digital")
 
+# ---------- Imagens (Cloudinary) ----------
+# O Cloudinary lê a variável CLOUDINARY_URL sozinho. Esta é só a pasta onde as imagens ficam.
+CLOUDINARY_FOLDER = os.environ.get("CLOUDINARY_FOLDER", "paroquia-digital")
+
 # ---------- Login com Google ----------
 # O "ID do cliente da Web" do Firebase/Google Cloud (termina em .apps.googleusercontent.com)
 GOOGLE_WEB_CLIENT_ID = os.environ.get("GOOGLE_WEB_CLIENT_ID", "695593009014-qms8h3pkcg618rgeis74h7v893b1po2q.apps.googleusercontent.com")
