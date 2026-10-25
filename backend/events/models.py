@@ -23,6 +23,8 @@ class Event(models.Model):
     start_date = models.DateTimeField()
 
     end_date = models.DateTimeField()
+    
+    image_public_id = models.CharField(max_length=255, blank=True, default="")
 
     location = models.CharField(
         max_length=255

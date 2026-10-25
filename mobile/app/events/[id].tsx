@@ -19,6 +19,7 @@ import {
 
 import MemberPicker from "../../components/members/MemberPicker";
 import MemberAvatar from "../../components/members/MemberAvatar";
+import EventImage from "../../components/events/EventImage";
 import {
     addParticipant,
     deleteEvent,
@@ -245,6 +246,16 @@ export default function EventDetailScreen() {
                         <Info icon="time-outline" text={formatEventRange(event.start_date, event.end_date)} />
                         <Info icon="location-outline" text={event.location} />
                         {event.organizer ? <Info icon="people-outline" text={`Organização: ${event.organizer}`} last /> : null}
+                    </View>
+
+                    {/* ---------- Cartaz ou fotografia ---------- */}
+                    <View style={{ marginTop: 16 }}>
+                        <EventImage
+                            eventId={event.id}
+                            image={event.image}
+                            canEdit={canManage}
+                            onChange={(urls) => setEvent((e) => (e ? { ...e, ...urls } : e))}
+                        />
                     </View>
 
                     {/* ---------- Inscrição do próprio membro ---------- */}
