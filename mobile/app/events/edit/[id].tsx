@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
 import EventForm from "../../../components/events/EventForm";
+import EventImage from "../../../components/events/EventImage";
 import MemberFormScreen from "../../../components/members/MemberFormScreen";
 import { getEvent, updateEvent, type ParishEvent } from "../../../services/events";
 import Colors from "../../../theme/colors";
@@ -44,6 +45,14 @@ export default function EditEventScreen() {
                         </Pressable>
                     </View>
                 ) : (
+                    <View>
+                    <Text style={styles.imageTitle}>Cartaz ou fotografia</Text>
+                    <EventImage
+                        eventId={event.id}
+                        image={event.image}
+                        canEdit
+                        onChange={(urls) => setEvent((e) => (e ? { ...e, ...urls } : e))}
+                    />
                     <EventForm
                         initial={event}
                         submitLabel="Guardar alterações"
@@ -54,6 +63,7 @@ export default function EditEventScreen() {
                             router.back();
                         }}
                     />
+                    </View>
                 )
             }
         </MemberFormScreen>
@@ -62,6 +72,7 @@ export default function EditEventScreen() {
 
 const styles = StyleSheet.create({
     error: { alignItems: "center", paddingTop: 60, gap: 12 },
+    imageTitle: { fontSize: 15, fontWeight: "700", color: Colors.wine, marginTop: 20, marginBottom: 8, marginLeft: 4 },
     errorText: { fontSize: 15, color: Colors.muted, textAlign: "center" },
     retry: { height: 46, paddingHorizontal: 20, borderRadius: 14, backgroundColor: Colors.wine, alignItems: "center", justifyContent: "center" },
     retryText: { color: Colors.ivory, fontWeight: "700", fontSize: 15 },
