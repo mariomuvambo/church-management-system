@@ -282,7 +282,6 @@ export default function Dashboard() {
                         <View style={styles.grid}>
                             {[
                                 { icon: "people-outline", label: "Membros", value: summary.members, route: "/members" },
-                                { icon: "home-outline", label: "Famílias", value: summary.families },
                                 { icon: "ribbon-outline", label: "Sacramentos", value: summary.sacraments, route: "/sacraments" },
                                 { icon: "calendar-outline", label: "Eventos", value: summary.events, route: "/events" },
                                 { icon: "people-circle-outline", label: "Grupos", value: summary.groups, route: "/groups" },
