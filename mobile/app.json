@@ -21,7 +21,10 @@
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "org.paroquiadigital.app",
-      "googleServicesFile": "./google-services.json"
+      "googleServicesFile": "./google-services.json",
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "output": "static",
@@ -43,15 +46,20 @@
       ],
       "@react-native-community/datetimepicker",
       "expo-font",
-      ["expo-notifications", { "color": "#4A0E1C" }],
+      [
+        "expo-notifications",
+        {
+          "color": "#4A0E1C"
+        }
+      ],
       "@react-native-google-signin/google-signin",
       [
-  "expo-image-picker",
-  {
-      "photosPermission": "A app usa as suas fotografias para o cartaz dos eventos.",
-      "cameraPermission": "A app usa a câmara para fotografar o cartaz dos eventos."
-    }
-  ]
+        "expo-image-picker",
+        {
+          "photosPermission": "A app usa as suas fotografias para o cartaz dos eventos.",
+          "cameraPermission": "A app usa a câmara para fotografar o cartaz dos eventos."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
@@ -63,6 +71,15 @@
         "projectId": "528c99a1-2445-4f57-9cc9-d3583b94cce7"
       }
     },
-    "owner": "muvambo"
-  }
+    "owner": "muvambo",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/528c99a1-2445-4f57-9cc9-d3583b94cce7"
+    }
+  },
+    "runtimeVersion": {
+    "policy": "fingerprint"
+    }
 }
