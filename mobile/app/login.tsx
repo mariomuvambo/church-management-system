@@ -292,7 +292,7 @@ export default function LoginScreen() {
                                 titleFont,
                             ]}
                         >
-                            Bem-vindo de volta
+                           Bem-vindo de volta à paróquia
                         </Text>
 
                         <Text
