@@ -33,6 +33,9 @@ Em GitHub → **Settings → Secrets and variables → Actions**:
 
 ## Recuperar uma cópia (no computador, com o Docker)
 
+> A base de dados do Neon está no **PostgreSQL 18**. Todas as ferramentas usadas na
+> recuperação têm de ser dessa versão.
+
 1. Descarregue o artifact (vem num `.zip`) e extraia o ficheiro `paroquia_AAAA-MM-DD_HHMM.dump.enc`
    para a pasta do projeto.
 
@@ -45,21 +48,24 @@ Em GitHub → **Settings → Secrets and variables → Actions**:
    Remove-Item Env:BACKUP_PASSPHRASE
    ```
 
-3. Restaure numa base de dados **de teste**, no Docker do computador (não mexe na base de
-   dados de desenvolvimento nem na do servidor):
+3. Restaure num **PostgreSQL 18 temporário**, a mesma versão do Neon. A cópia feita pela
+   versão 18 só se abre com as ferramentas da versão 18, e a base de dados do Docker do
+   projeto é a 16. Este container é separado de tudo e apaga-se no fim:
 
    ```powershell
-   docker compose cp paroquia.dump db:/tmp/paroquia.dump
-   docker compose exec db dropdb -U postgres --if-exists teste_restauro
-   docker compose exec db createdb -U postgres teste_restauro
-   docker compose exec db pg_restore -U postgres -d teste_restauro --no-owner --no-privileges /tmp/paroquia.dump
+   docker run -d --name teste_restauro -e POSTGRES_PASSWORD=teste postgres:18
+   docker cp paroquia.dump teste_restauro:/tmp/paroquia.dump
+   docker exec teste_restauro sh -c "until pg_isready -U postgres -q; do sleep 1; done"
+   docker exec teste_restauro createdb -U postgres paroquia
+   docker exec teste_restauro pg_restore -U postgres -d paroquia --no-owner --no-privileges /tmp/paroquia.dump
    ```
 
-4. Confirme que os dados estão lá:
+4. Confirme que os dados estão lá, e apague o container:
 
    ```powershell
-   docker compose exec db psql -U postgres -d teste_restauro -c "SELECT count(*) AS membros FROM members_member;"
-   docker compose exec db psql -U postgres -d teste_restauro -c "SELECT count(*) AS contribuicoes FROM contributions_contribution;"
+   docker exec teste_restauro psql -U postgres -d paroquia -c "SELECT count(*) AS membros FROM members_member;"
+   docker exec teste_restauro psql -U postgres -d paroquia -c "SELECT count(*) AS contribuicoes FROM contributions_contribution;"
+   docker rm -f teste_restauro
    ```
 
 5. Apague o ficheiro `paroquia.dump` decifrado quando terminar: tem dados pessoais.
