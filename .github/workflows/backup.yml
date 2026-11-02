@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # A versão do PostgreSQL do Neon (Settings do projeto no Neon)
+  PG_VERSION: "18"
+
 # Nunca duas cópias ao mesmo tempo
 concurrency:
   group: backup
@@ -38,8 +42,9 @@ jobs:
           STAMP=$(date -u +%Y-%m-%d_%H%M)
           echo "STAMP=$STAMP" >> "$GITHUB_ENV"
 
-          # O pg_dump do PostgreSQL 16, a mesma versão do Neon, dentro de um container
-          docker run --rm -e DATABASE_URL postgres:16 \
+          # O pg_dump tem de ser da MESMA versão do Neon (ou mais recente). O Neon está no PostgreSQL 18.
+          # Se um dia o Neon passar a outra versão, basta mudar o PG_VERSION no topo do ficheiro.
+          docker run --rm -e DATABASE_URL "postgres:${PG_VERSION}" \
             sh -c 'pg_dump --format=custom --no-owner --no-privileges "$DATABASE_URL"' \
             > "paroquia_${STAMP}.dump"
 
