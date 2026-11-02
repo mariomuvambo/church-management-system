@@ -184,3 +184,7 @@ cython_debug/
 **/.expo/
 google-services.json
 backend/.env
+
+# Cópias da base de dados (têm dados pessoais)
+*.dump
+*.dump.enc
