@@ -1,0 +1,68 @@
+name: Cópia de segurança da base de dados
+
+# Todas as noites às 01:00 UTC (03:00 em Maputo), e também à mão, no separador Actions
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Nunca duas cópias ao mesmo tempo
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Confirmar os segredos
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Faltam os segredos BACKUP_DATABASE_URL e/ou BACKUP_PASSPHRASE (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - name: Copiar a base de dados (pg_dump)
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          STAMP=$(date -u +%Y-%m-%d_%H%M)
+          echo "STAMP=$STAMP" >> "$GITHUB_ENV"
+
+          # O pg_dump do PostgreSQL 16, a mesma versão do Neon, dentro de um container
+          docker run --rm -e DATABASE_URL postgres:16 \
+            sh -c 'pg_dump --format=custom --no-owner --no-privileges "$DATABASE_URL"' \
+            > "paroquia_${STAMP}.dump"
+
+          # Uma cópia vazia é um erro, e não uma cópia
+          test -s "paroquia_${STAMP}.dump"
+          ls -lh "paroquia_${STAMP}.dump"
+
+      - name: Cifrar a cópia
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          # AES-256. Para decifrar no Windows usa-se o openssl que vem com o Git (ver docs/copias-de-seguranca.md)
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
+            -in "paroquia_${STAMP}.dump" -out "paroquia_${STAMP}.dump.enc" \
+            -pass env:BACKUP_PASSPHRASE
+          rm "paroquia_${STAMP}.dump"
+          ls -lh "paroquia_${STAMP}.dump.enc"
+
+      - name: Guardar no GitHub (30 dias)
+        uses: actions/upload-artifact@v4
+        with:
+          name: copia-${{ env.STAMP }}
+          path: paroquia_${{ env.STAMP }}.dump.enc
+          retention-days: 30
+          if-no-files-found: error
