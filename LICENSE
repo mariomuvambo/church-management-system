@@ -1,21 +1,69 @@
-MIT License
+PARÓQUIA DIGITAL — LICENÇA PROPRIETÁRIA
+Copyright (c) 2026 Mário Castigo Muvambo. Todos os direitos reservados.
 
-Copyright (c) 2026 Mario Muvambo
+1. Titularidade
+   Este software, incluindo o código-fonte, o código compilado, a base de dados, a
+   documentação, o desenho dos ecrãs, os textos, os ícones e as imagens próprias
+   (o "Software"), é propriedade exclusiva de Mário Castigo Muvambo (o "Titular").
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+2. O que não é permitido sem autorização escrita do Titular
+   a) usar o Software, no todo ou em parte;
+   b) copiar, reproduzir ou guardar cópias do Software;
+   c) modificar, traduzir, adaptar ou criar obras derivadas;
+   d) vender, alugar, emprestar, sublicenciar, distribuir ou disponibilizar o
+      Software a terceiros, gratuitamente ou não;
+   e) descompilar, desmontar ou fazer engenharia inversa, salvo nos casos em que a
+      lei aplicável o permita expressamente;
+   f) remover ou alterar este aviso de direitos.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+3. Clientes
+   O uso do Software por uma paróquia, diocese ou outra entidade só é permitido nos
+   termos de um contrato ou licença de utilização celebrado por escrito com o
+   Titular. Esse contrato define o âmbito, o prazo e as condições do uso.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+4. Confidencialidade
+   O código-fonte é informação confidencial do Titular. Quem tiver acesso a ele,
+   por exemplo para colaborar no desenvolvimento, não o pode divulgar nem usar para
+   outro fim sem autorização escrita.
+
+5. Componentes de terceiros
+   O Software utiliza bibliotecas e componentes de terceiros (por exemplo, Django,
+   Django REST Framework, React Native e Expo), cada um sujeito à sua própria
+   licença (BSD, MIT, Apache ou outra). Esta licença não altera essas licenças, e
+   aplica-se apenas ao trabalho original do Titular.
+
+6. Ausência de garantia
+   Salvo o que for acordado por escrito num contrato, o Software é fornecido "tal
+   como está", sem garantias de qualquer tipo.
+
+7. Contacto
+   Para pedidos de autorização, demonstrações ou licenças de utilização:
+   Mário Castigo Muvambo — mariomuvambo1@gmail.com
+
+
+--------------------------------------------------------------------------------
+
+PARÓQUIA DIGITAL — PROPRIETARY LICENSE
+Copyright (c) 2026 Mário Castigo Muvambo. All rights reserved.
+
+This software, including its source code, compiled code, database schema,
+documentation, screen designs, texts, icons and original images (the "Software"),
+is the exclusive property of Mário Castigo Muvambo (the "Owner").
+
+Without the Owner's prior written permission, no one may use, copy, modify,
+translate, create derivative works from, sell, rent, lend, sublicense, distribute
+or otherwise make the Software available, nor decompile, disassemble or reverse
+engineer it (except where applicable law expressly allows), nor remove this notice.
+
+Use by a parish, diocese or any other organisation is permitted only under a
+written licence or service agreement with the Owner. The source code is
+confidential information of the Owner.
+
+Third-party libraries used by the Software (such as Django, Django REST Framework,
+React Native and Expo) remain subject to their own licences; this licence applies
+only to the Owner's original work.
+
+Unless otherwise agreed in writing, the Software is provided "as is", without
+warranty of any kind.
+
+Contact: Mário Castigo Muvambo — mariomuvambo1@gmail.com
