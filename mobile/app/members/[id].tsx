@@ -296,27 +296,33 @@ export default function MemberDetails() {
                     ) : null}
 
                     {/* ---------- Ações ---------- */}
+
+                                        {/* ---------- Ações ---------- */}
                     {canManage && (
                         <View style={styles.actions}>
-                            <Pressable
-                                style={({ pressed }) => [styles.primaryBtn, styles.actionBtn, pressed && { opacity: 0.9 }]}
-                                onPress={() => router.push(`/members/edit/${member.id}`)}
-                            >
-                                <Ionicons name="create-outline" size={18} color={Colors.ivory} />
+                            <View style={styles.actionsRow}>
                                 <Pressable
-                                style={({ pressed }) => [styles.primaryBtn, styles.actionBtn, pressed && { opacity: 0.9 }]}
-                                onPress={() =>
-                                    router.push({
-                                        pathname: "/certificates",
-                                        params: { member: member.id, name: member.full_name, code: member.member_code },
-                                    })
-                                }
-                            >
-                                <Ionicons name="document-text-outline" size={18} color={Colors.ivory} />
-                                <Text style={styles.primaryBtnText}>Certidões</Text>
-                            </Pressable>
-                                <Text style={styles.primaryBtnText}>Editar dados</Text>
-                            </Pressable>
+                                    style={({ pressed }) => [styles.primaryBtn, styles.actionBtn, { flex: 1 }, pressed && { opacity: 0.9 }]}
+                                    onPress={() => router.push(`/members/edit/${member.id}`)}
+                                >
+                                    <Ionicons name="create-outline" size={18} color={Colors.ivory} />
+                                    <Text style={styles.primaryBtnText}>Editar dados</Text>
+                                </Pressable>
+
+                                <Pressable
+                                    style={({ pressed }) => [styles.outlineBtn, styles.actionBtn, { flex: 1 }, pressed && { opacity: 0.9 }]}
+                                    onPress={() =>
+                                        router.push({
+                                            pathname: "/certificates",
+                                            params: { member: member.id, name: member.full_name, code: member.member_code },
+                                        })
+                                    }
+                                >
+                                    <Ionicons name="shield-checkmark-outline" size={18} color={Colors.wine} />
+                                    <Text style={styles.outlineBtnText}>Certidões</Text>
+                                </Pressable>
+                            </View>
+
                             <Pressable
                                 style={({ pressed }) => [styles.dangerBtn, styles.actionBtn, pressed && { opacity: 0.8 }]}
                                 onPress={confirmDelete}
@@ -333,7 +339,8 @@ export default function MemberDetails() {
                             </Pressable>
                         </View>
                     )}
-                </View>
+
+                          
             </ScrollView>
         </View>
     );
@@ -524,6 +531,18 @@ const styles = StyleSheet.create({
 
     actions: { marginTop: 28, gap: 12 },
     actionBtn: { height: 52 },
+    actionsRow: { flexDirection: "row", gap: 12 },
+    outlineBtn: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 8,
+        borderRadius: 14,
+        borderWidth: 1.5,
+        borderColor: Colors.gold,
+        backgroundColor: "rgba(201,162,74,0.08)",
+    },
+    outlineBtnText: { color: Colors.wine, fontWeight: "700", fontSize: 15 },
     primaryBtn: {
         flexDirection: "row",
         alignItems: "center",
