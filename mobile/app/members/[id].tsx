@@ -42,7 +42,6 @@ type Sacrament = {
     [key: string]: unknown;
 };
 
-// Ajuste as chaves aos valores reais do seu modelo de sacramentos
 export default function MemberDetails() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const memberId = Number(id);
@@ -262,7 +261,7 @@ export default function MemberDetails() {
                         </Section>
 
                         {/* ---------- Sacramentos ---------- */}
-                                              <Section title="Sacramentos" wide={isWide}>
+                        <Section title="Sacramentos" wide={isWide}>
                             {sacraments.length === 0 ? (
                                 <Text style={styles.muted}>Nenhum sacramento registado.</Text>
                             ) : (
@@ -296,8 +295,6 @@ export default function MemberDetails() {
                     ) : null}
 
                     {/* ---------- Ações ---------- */}
-
-                                        {/* ---------- Ações ---------- */}
                     {canManage && (
                         <View style={styles.actions}>
                             <View style={styles.actionsRow}>
@@ -339,8 +336,7 @@ export default function MemberDetails() {
                             </Pressable>
                         </View>
                     )}
-
-                          
+                </View>
             </ScrollView>
         </View>
     );
@@ -507,42 +503,12 @@ const styles = StyleSheet.create({
     infoValue: { flex: 1, fontSize: 15, color: Colors.ink, fontWeight: "500", textAlign: "right" },
     infoEmpty: { color: "#B5A898", fontWeight: "400" },
 
-    sacRow: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 12,
-        paddingVertical: 12,
-        borderBottomWidth: 1,
-        borderBottomColor: "#F1ECE4",
-    },
-    sacIcon: {
-        width: 36,
-        height: 36,
-        borderRadius: 18,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: "rgba(201,162,74,0.16)",
-    },
-    sacTitle: { fontSize: 15, fontWeight: "600", color: Colors.ink },
-    sacDate: { fontSize: 13, color: Colors.muted, marginTop: 2 },
-
     muted: { fontSize: 14, color: Colors.muted, paddingVertical: 14 },
     notes: { fontSize: 15, color: Colors.ink, lineHeight: 22, paddingVertical: 12 },
 
     actions: { marginTop: 28, gap: 12 },
-    actionBtn: { height: 52 },
     actionsRow: { flexDirection: "row", gap: 12 },
-    outlineBtn: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 8,
-        borderRadius: 14,
-        borderWidth: 1.5,
-        borderColor: Colors.gold,
-        backgroundColor: "rgba(201,162,74,0.08)",
-    },
-    outlineBtnText: { color: Colors.wine, fontWeight: "700", fontSize: 15 },
+    actionBtn: { height: 52 },
     primaryBtn: {
         flexDirection: "row",
         alignItems: "center",
@@ -556,6 +522,17 @@ const styles = StyleSheet.create({
         borderBottomColor: Colors.gold,
     },
     primaryBtnText: { color: Colors.ivory, fontWeight: "700", fontSize: 15 },
+    outlineBtn: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 8,
+        borderRadius: 14,
+        borderWidth: 1.5,
+        borderColor: Colors.gold,
+        backgroundColor: "rgba(201,162,74,0.08)",
+    },
+    outlineBtnText: { color: Colors.wine, fontWeight: "700", fontSize: 15 },
     dangerBtn: {
         flexDirection: "row",
         alignItems: "center",
