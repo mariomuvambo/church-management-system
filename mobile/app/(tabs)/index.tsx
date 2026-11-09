@@ -40,7 +40,9 @@ const greeting = () => {
 
 const todayLabel = () => {
     const d = new Date();
-    return `${WEEKDAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
+    const text = `${WEEKDAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
+    // Só a primeira letra em maiúscula: "Segunda-feira, 9 de novembro"
+    return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
 // 125000.5 -> "125 000,50 MT" (o Django pode enviar números como texto)
@@ -76,8 +78,8 @@ const ACTIONS: Action[] = [
     { icon: "people-outline", label: "Membros", route: "/members", roles: ["CATEQUISTA"] },
     { icon: "calendar-outline", label: "Eventos", route: "/events", roles: ["CATEQUISTA", "MEMBRO", "TESOUREIRO"] },
     { icon: "person-circle-outline", label: "O meu perfil", route: "/profile", roles: ["MEMBRO", "CATEQUISTA"] },
-    { icon: "document-text-outline", label: "Certidões", route: "/certificates", roles: ["ADMIN", "PADRE", "SECRETARIO"] },
-    { icon: "person-add-outline", label: "Pedidos", route: "/users/requests", roles: ["ADMIN"] },
+    { icon: "shield-checkmark-outline", label: "Certidões", route: "/certificates", roles: ["ADMIN", "PADRE", "SECRETARIO"] },
+    { icon: "mail-unread-outline", label: "Pedidos", route: "/users/requests", roles: ["ADMIN"] },
 ];
 
 // ---------- Ecrã ----------
@@ -396,6 +398,10 @@ export default function Dashboard() {
                     <>
                         <Section title={showManageTip ? "Ações rápidas" : "Atalhos"} />
                         <View style={styles.grid}>
+                            {/* Completa a última linha, para os cartões não se espalharem */}
+                            {Array.from({ length: (cols - (actions.length % cols)) % cols }).map((_, i) => (
+                                <View key={`vazio-${i}`} style={{ width: tileWidth }} />
+                            ))}
                             {actions.map((a) => (
                                 <Pressable
                                     key={a.label}
@@ -443,7 +449,7 @@ const styles = StyleSheet.create({
     },
     heroInner: { width: "100%", maxWidth: 960, alignSelf: "center" },
     heroTop: { flexDirection: "row", alignItems: "center", gap: 12 },
-    date: { color: "rgba(250,246,238,0.7)", fontSize: 14, textTransform: "capitalize" },
+    date: { color: "rgba(250,246,238,0.7)", fontSize: 14 },
     hello: { color: Colors.ivory, fontSize: 32, marginTop: 2 },
     rolePill: {
         alignSelf: "flex-start",

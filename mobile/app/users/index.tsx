@@ -166,8 +166,16 @@ export default function UsersScreen() {
                         <Text style={styles.empty}>Nenhuma conta com este papel.</Text>
                     )
                 }
-                renderItem={({ item }) => (
-                    <UserRow user={item} isMe={item.id === me?.id} onPress={() => setSelected(item)} />
+               renderItem={({ item }) => (
+                    <UserRow
+                        user={item}
+                        isMe={item.id === me?.id}
+                        onPress={() =>
+                            (item as any).approval_status === "PENDING"
+                                ? router.push("/users/requests")
+                                : setSelected(item)
+                        }
+                    />
                 )}
             />
 
@@ -212,7 +220,13 @@ function UserRow({ user, isMe, onPress }: { user: ManagedUser; isMe: boolean; on
                     ) : (
                         <Text style={styles.noMember}>Sem ficha de membro</Text>
                     )}
-                    {!user.is_active && <Text style={styles.inactive}>Conta desativada</Text>}
+                    {(user as any).approval_status === "PENDING" ? (
+                        <Text style={styles.pending}>Pedido pendente</Text>
+                    ) : (user as any).approval_status === "REJECTED" ? (
+                        <Text style={styles.inactive}>Pedido recusado</Text>
+                    ) : !user.is_active ? (
+                        <Text style={styles.inactive}>Conta desativada</Text>
+                    ) : null}
                 </View>
             </View>
 
@@ -511,4 +525,5 @@ const styles = StyleSheet.create({
     },
     saveBtnGhost: { backgroundColor: Colors.white, borderWidth: 1.5, borderColor: Colors.line, borderBottomWidth: 1.5 },
     saveText: { color: Colors.ivory, fontSize: 16, fontWeight: "700" },
+    pending: { fontSize: 12, fontWeight: "700", color: Colors.goldDark }
 });

@@ -122,7 +122,7 @@ export default function EventsScreen() {
                             <View style={styles.heroDivider} />
                             <HeroStat value={stats.participants} label="inscrições" />
                             <View style={styles.heroDivider} />
-                            <HeroStat value={`${stats.attendance_rate}%`} label="presença" />
+                            <HeroStat value={`${String(stats.attendance_rate).replace(".", ",")}%`} label="presença" />
                         </View>
                     ) : null}
                 </View>
