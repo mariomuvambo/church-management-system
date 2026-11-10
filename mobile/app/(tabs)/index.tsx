@@ -398,10 +398,6 @@ export default function Dashboard() {
                     <>
                         <Section title={showManageTip ? "Ações rápidas" : "Atalhos"} />
                         <View style={styles.grid}>
-                            {/* Completa a última linha, para os cartões não se espalharem */}
-                            {Array.from({ length: (cols - (actions.length % cols)) % cols }).map((_, i) => (
-                                <View key={`vazio-${i}`} style={{ width: tileWidth }} />
-                            ))}
                             {actions.map((a) => (
                                 <Pressable
                                     key={a.label}
@@ -414,6 +410,10 @@ export default function Dashboard() {
                                     </View>
                                     <Text style={styles.actionLabel}>{a.label}</Text>
                                 </Pressable>
+                            ))}
+                             {/* Completa a última linha, para os cartões não se espalharem */}
+                            {Array.from({ length: (cols - (actions.length % cols)) % cols }).map((_, i) => (
+                                <View key={`vazio-${i}`} style={{ width: tileWidth }} />
                             ))}
                         </View>
                     </>
