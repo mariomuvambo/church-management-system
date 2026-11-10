@@ -232,10 +232,9 @@ export default function EventDetailScreen() {
                             <Text style={[styles.bigDay, titleFont]}>{start.getDate()}</Text>
                         </View>
                         <Text style={[styles.title, titleFont]}>{event.title}</Text>
-                        <View style={[styles.statusPill, { backgroundColor: status.bg }]}>
-                            <Text style={[styles.statusText, { color: event.status === "COMPLETED" ? Colors.ivory : status.color }]}>
-                                {status.label}
-                            </Text>
+                                                <View style={[styles.statusPill, { borderColor: status.color }]}>
+                            <View style={[styles.statusDot, { backgroundColor: status.color }]} />
+                            <Text style={styles.statusText}>{status.label}</Text>
                         </View>
                     </View>
                 </LinearGradient>
@@ -334,7 +333,7 @@ export default function EventDetailScreen() {
                                             <MemberAvatar id={p.member} firstName={p.member_name} lastName={p.member_name.split(" ").pop()} size={38} />
                                             <Pressable style={{ flex: 1 }} onPress={() => router.push(`/members/${p.member}`)}>
                                                 <Text style={styles.pName} numberOfLines={1}>{p.member_name}</Text>
-                                                <Text style={styles.muted}>{p.member_code}</Text>
+                                                <Text style={styles.pCode}>{p.member_code}</Text><Text style={styles.muted}>{p.member_code}</Text>
                                             </Pressable>
 
                                             {canManage ? (
@@ -428,8 +427,19 @@ const styles = StyleSheet.create({
     bigMonth: { color: Colors.gold, fontSize: 13, fontWeight: "800", textTransform: "uppercase", letterSpacing: 1 },
     bigDay: { color: Colors.ivory, fontSize: 36, marginTop: -4 },
     title: { color: Colors.ivory, fontSize: 28, textAlign: "center", marginTop: 14 },
-    statusPill: { marginTop: 10, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 10 },
-    statusText: { fontSize: 13, fontWeight: "700" },
+        statusPill: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 6,
+        marginTop: 10,
+        paddingHorizontal: 12,
+        paddingVertical: 4,
+        borderRadius: 10,
+        borderWidth: 1,
+        backgroundColor: "rgba(250,246,238,0.10)",
+    },
+    statusDot: { width: 8, height: 8, borderRadius: 4 },
+    statusText: { fontSize: 13, fontWeight: "700", color: Colors.ivory },
 
     body: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: 20 },
     card: { backgroundColor: Colors.white, borderRadius: 18, borderWidth: 1, borderColor: Colors.line, paddingHorizontal: 16, paddingVertical: 4 },
@@ -472,6 +482,7 @@ const styles = StyleSheet.create({
 
     pRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#F1ECE4" },
     pName: { fontSize: 15, fontWeight: "700", color: Colors.ink },
+    pCode: { fontSize: 13, color: Colors.muted, marginTop: 1 },
     attend: {
         flexDirection: "row",
         alignItems: "center",
